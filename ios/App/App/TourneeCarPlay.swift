@@ -5,9 +5,17 @@ import UIKit
 import CarPlay
 import MapKit
 import AVFoundation
+import Speech
 import Capacitor
 
 // MARK: - Patient de la tournée
+
+struct PointRetour: Codable, Equatable {
+    var nom: String
+    var adresse: String
+    var lat: Double
+    var lon: Double
+}
 
 struct PatientCar: Codable, Equatable {
     var id: String
@@ -17,6 +25,13 @@ struct PatientCar: Codable, Equatable {
     var lon: Double
     var tel: String
     var urgent: Bool
+    var masque: Bool
+    var note: String
+    var creneau: String = ""
+
+    /// Nom affiché dans la voiture : réglage « Nom du patient » de l'appli (complet, initiales ou masqué).
+    func titre(_ rang: Int) -> String { masque ? "Visite \(rang)" : nom }
+    var nomGuidage: String { masque ? "la prochaine visite" : nom }
 
     var coord: CLLocationCoordinate2D { CLLocationCoordinate2D(latitude: lat, longitude: lon) }
 }
@@ -54,9 +69,20 @@ public class CarPlayTourneePlugin: CAPPlugin, CAPBridgedPlugin {
                               adresse: d["adresse"] as? String ?? "",
                               lat: lat, lon: lon,
                               tel: d["tel"] as? String ?? "",
-                              urgent: d["urgent"] as? Bool ?? false)
+                              urgent: d["urgent"] as? Bool ?? false,
+                              masque: d["masque"] as? Bool ?? false,
+                              note: d["note"] as? String ?? "",
+                              creneau: d["creneau"] as? String ?? "")
         }
+        var retour: PointRetour?
+        if let r = call.options["retour"] as? [String: Any],
+           let lat = (r["lat"] as? NSNumber)?.doubleValue, let lon = (r["lon"] as? NSNumber)?.doubleValue {
+            retour = PointRetour(nom: r["nom"] as? String ?? "Domicile", adresse: r["adresse"] as? String ?? "", lat: lat, lon: lon)
+        }
+        let qui = call.options["qui"] as? String ?? "votre soignant"
+        let fem = call.options["fem"] as? Bool ?? false
         DispatchQueue.main.async {
+            TourneeCarPlay.shared.majProfil(qui: qui, fem: fem, retour: retour)
             TourneeCarPlay.shared.majPatients(liste)
             call.resolve()
         }
@@ -64,6 +90,10 @@ public class CarPlayTourneePlugin: CAPPlugin, CAPBridgedPlugin {
 
     func visiteFaite(_ id: String) {
         notifyListeners("visite", data: ["id": id])
+    }
+
+    func basculerUrgent(_ id: String) {
+        notifyListeners("urgent", data: ["id": id])
     }
 }
 
@@ -73,6 +103,7 @@ class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
     func templateApplicationScene(_ templateApplicationScene: CPTemplateApplicationScene,
                                   didConnect interfaceController: CPInterfaceController,
                                   to window: CPWindow) {
+        TourneeCarPlay.shared.scene = templateApplicationScene
         TourneeCarPlay.shared.connecter(interfaceController, window: window)
     }
 
@@ -80,6 +111,20 @@ class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
                                   didDisconnect interfaceController: CPInterfaceController,
                                   from window: CPWindow) {
         TourneeCarPlay.shared.deconnecter()
+    }
+}
+
+class CarPlayTableauDelegate: UIResponder, CPTemplateApplicationDashboardSceneDelegate {
+    func templateApplicationDashboardScene(_ templateApplicationDashboardScene: CPTemplateApplicationDashboardScene,
+                                           didConnect dashboardController: CPDashboardController,
+                                           to window: UIWindow) {
+        TourneeCarPlay.shared.connecterTableau(dashboardController, window: window)
+    }
+
+    func templateApplicationDashboardScene(_ templateApplicationDashboardScene: CPTemplateApplicationDashboardScene,
+                                           didDisconnect dashboardController: CPDashboardController,
+                                           from window: UIWindow) {
+        TourneeCarPlay.shared.deconnecterTableau()
     }
 }
 
@@ -105,6 +150,14 @@ final class TourneeCarPlay: NSObject {
     static let shared = TourneeCarPlay()
 
     weak var plugin: CarPlayTourneePlugin?
+    weak var scene: CPTemplateApplicationScene?
+    private(set) var qui = "votre soignant"
+    private var fem = false
+    private(set) var retour: PointRetour?
+    private var retardSignale = false
+    private let vueTableau = CarteCarPlayViewController()
+    private var tableau: CPDashboardController?
+    var connecte: Bool { interface != nil }
     private(set) var patients: [PatientCar] = []
 
     private var interface: CPInterfaceController?
@@ -131,6 +184,13 @@ final class TourneeCarPlay: NSObject {
     private var marqueur: MKPointAnnotation?
 
     private let voix = AVSpeechSynthesizer()
+    private var apresParole: (() -> Void)?
+    private let reco = SFSpeechRecognizer(locale: Locale(identifier: "fr-BE")) ?? SFSpeechRecognizer(locale: Locale(identifier: "fr-FR"))
+    private let moteur = AVAudioEngine()
+    private var demandeReco: SFSpeechAudioBufferRecognitionRequest?
+    private var tacheReco: SFSpeechRecognitionTask?
+    private var smsEnAttente: (PatientCar, String)?
+    private var minuteurReco: Timer?
     private let cleSauvegarde = "domicile-carplay-patients"
 
     override init() {
@@ -139,6 +199,10 @@ final class TourneeCarPlay: NSObject {
            let l = try? JSONDecoder().decode([PatientCar].self, from: d) {
             patients = l
         }
+        if let d = UserDefaults.standard.data(forKey: cleSauvegarde + "-retour"),
+           let r = try? JSONDecoder().decode(PointRetour?.self, from: d) { retour = r }
+        qui = UserDefaults.standard.string(forKey: cleSauvegarde + "-qui") ?? qui
+        fem = UserDefaults.standard.bool(forKey: cleSauvegarde + "-fem")
         position.delegate = self
         position.desiredAccuracy = kCLLocationAccuracyBestForNavigation
         position.activityType = .automotiveNavigation
@@ -147,8 +211,19 @@ final class TourneeCarPlay: NSObject {
 
     // MARK: Données venant du téléphone
 
+    func majProfil(qui: String, fem: Bool, retour: PointRetour?) {
+        self.qui = qui
+        self.fem = fem
+        self.retour = retour
+        if let d = try? JSONEncoder().encode(retour) { UserDefaults.standard.set(d, forKey: cleSauvegarde + "-retour") }
+        UserDefaults.standard.set(qui, forKey: cleSauvegarde + "-qui")
+        UserDefaults.standard.set(fem, forKey: cleSauvegarde + "-fem")
+    }
+
     func majPatients(_ l: [PatientCar]) {
         patients = l
+        if #available(iOS 16.0, *) { DomicileRaccourcis.updateAppShortcutParameters() }
+        majTableau()
         if let d = try? JSONEncoder().encode(l) { UserDefaults.standard.set(d, forKey: cleSauvegarde) }
         if let liste = listeAffichee { liste.updateSections(sectionsListe()) }
         majBoutons()
@@ -187,15 +262,22 @@ final class TourneeCarPlay: NSObject {
     private func majBoutons() {
         guard let m = modele else { return }
         let tournee = CPBarButton(title: "Tournée") { [weak self] _ in self?.montrerListe() }
-        if session != nil {
+        if session != nil, let p = cible {
             let fin = CPBarButton(title: "Arrêter") { [weak self] _ in self?.terminerGuidage(annule: true) }
-            m.leadingNavigationBarButtons = [tournee]
-            m.trailingNavigationBarButtons = [fin]
+            m.leadingNavigationBarButtons = [tournee, fin]
+            let appel = CPBarButton(image: UIImage(systemName: "phone.fill")!) { [weak self] _ in self?.appeler(p) }
+            let sms = CPBarButton(image: UIImage(systemName: "message.fill")!) { [weak self] _ in self?.proposerMessage(p) }
+            appel.isEnabled = !p.tel.isEmpty
+            sms.isEnabled = !p.tel.isEmpty
+            m.trailingNavigationBarButtons = [appel, sms]
         } else {
             m.leadingNavigationBarButtons = [tournee]
             if let p = patients.first {
                 let suivant = CPBarButton(title: "Suivant") { [weak self] _ in self?.choisir(p) }
                 m.trailingNavigationBarButtons = [suivant]
+            } else if retour != nil {
+                let rentrer = CPBarButton(title: "Rentrer") { [weak self] _ in self?.rentrer() }
+                m.trailingNavigationBarButtons = [rentrer]
             } else {
                 m.trailingNavigationBarButtons = []
             }
@@ -226,21 +308,38 @@ final class TourneeCarPlay: NSObject {
     // MARK: Liste de la tournée
 
     private func sectionsListe() -> [CPListSection] {
-        if patients.isEmpty {
-            let vide = CPListItem(text: "Aucun patient à voir", detailText: "Préparez la tournée sur l'iPhone.")
-            return [CPListSection(items: [vide])]
+        var fin: [CPListSection] = []
+        if let r = retour {
+            let item = CPListItem(text: "Rentrer : \(r.nom)", detailText: r.adresse,
+                                  image: UIImage(systemName: "house.fill")?.withTintColor(.white, renderingMode: .alwaysOriginal),
+                                  accessoryImage: nil, accessoryType: .none)
+            item.handler = { [weak self] _, fini in self?.rentrer(); fini() }
+            fin = [CPListSection(items: [item], header: "Fin de tournée", sectionIndexTitle: nil)]
         }
-        let max = CPListTemplate.maximumItemCount
-        let items: [CPListItem] = patients.prefix(max).enumerated().map { i, p in
-            let titre = "\(i + 1). \(p.nom)" + (p.urgent ? " · urgent" : "")
-            let item = CPListItem(text: titre, detailText: p.adresse)
+        if patients.isEmpty {
+            let vide = CPListItem(text: "Tournée terminée", detailText: "Aucun patient à voir.")
+            return [CPListSection(items: [vide])] + fin
+        }
+        let maxi = CPListTemplate.maximumItemCount
+        let rouge = UIColor(red: 0.90, green: 0.28, blue: 0.30, alpha: 1)
+        var urgents: [CPListItem] = []
+        var autres: [CPListItem] = []
+        for (i, p) in patients.prefix(maxi).enumerated() {
+            let img = p.urgent
+                ? UIImage(systemName: "exclamationmark.circle.fill")?.withTintColor(rouge, renderingMode: .alwaysOriginal)
+                : UIImage(systemName: "\(min(i + 1, 50)).circle.fill")?.withTintColor(.white, renderingMode: .alwaysOriginal)
+            let item = CPListItem(text: p.titre(i + 1), detailText: p.adresse, image: img,
+                                  accessoryImage: nil, accessoryType: .disclosureIndicator)
             item.handler = { [weak self] _, fini in
-                self?.choisir(p)
+                self?.fiche(p, rang: i + 1)
                 fini()
             }
-            return item
+            if p.urgent { urgents.append(item) } else { autres.append(item) }
         }
-        return [CPListSection(items: items)]
+        var s: [CPListSection] = []
+        if !urgents.isEmpty { s.append(CPListSection(items: urgents, header: "Urgent", sectionIndexTitle: nil)) }
+        if !autres.isEmpty { s.append(CPListSection(items: autres, header: urgents.isEmpty ? nil : "À voir", sectionIndexTitle: nil)) }
+        return s + fin
     }
 
     private func montrerListe() {
@@ -248,6 +347,143 @@ final class TourneeCarPlay: NSObject {
         let l = CPListTemplate(title: "Tournée", sections: sectionsListe())
         listeAffichee = l
         ic.pushTemplate(l, animated: true, completion: nil)
+    }
+
+    /// Fiche du patient : y aller, appeler, message, urgent.
+    private func fiche(_ p: PatientCar, rang: Int) {
+        guard let ic = interface else { return }
+        var actions: [CPAlertAction] = [
+            CPAlertAction(title: "Y aller", style: .default) { [weak self] _ in
+                ic.dismissTemplate(animated: true, completion: nil)
+                self?.choisir(p)
+            }
+        ]
+        if !p.tel.isEmpty {
+            actions.append(CPAlertAction(title: "Appeler", style: .default) { [weak self] _ in
+                ic.dismissTemplate(animated: true, completion: nil)
+                self?.appeler(p)
+            })
+            actions.append(CPAlertAction(title: "Message", style: .default) { [weak self] _ in
+                ic.dismissTemplate(animated: true, completion: nil)
+                self?.proposerMessage(p)
+            })
+        }
+        actions.append(CPAlertAction(title: p.urgent ? "Retirer urgent" : "Urgent", style: p.urgent ? .default : .destructive) { [weak self] _ in
+            ic.dismissTemplate(animated: true, completion: nil)
+            self?.plugin?.basculerUrgent(p.id)
+        })
+        actions.append(CPAlertAction(title: "Annuler", style: .cancel) { _ in
+            ic.dismissTemplate(animated: true, completion: nil)
+        })
+        let detail = [p.adresse, p.note].filter { !$0.isEmpty }.joined(separator: " · ")
+        ic.presentTemplate(CPActionSheetTemplate(title: p.titre(rang), message: detail, actions: actions),
+                           animated: true, completion: nil)
+    }
+
+    // MARK: Appel et message
+
+    private func numero(_ p: PatientCar) -> String {
+        p.tel.filter { $0.isNumber || $0 == "+" }
+    }
+
+    private func appeler(_ p: PatientCar) {
+        let n = numero(p)
+        guard !n.isEmpty, let url = URL(string: "tel:" + n) else { return }
+        // L'appel passe par la scène CarPlay pour s'afficher sur l'écran de la voiture.
+        scene?.open(url, options: nil, completionHandler: nil)
+    }
+
+    private func minutesRestantes(_ p: PatientCar) -> Int {
+        var sec: TimeInterval = 15 * 60
+        if cible?.id == p.id, let r = route {
+            let reste = etapeIdx < etapes.count ? etapes[etapeIdx...].reduce(0) { $0 + $1.distance } : r.distance
+            sec = r.distance > 0 ? r.expectedTravelTime * reste / r.distance : r.expectedTravelTime
+        }
+        return max(5, Int((sec / 300).rounded()) * 5)
+    }
+
+    /// Lit le message à voix haute, puis attend « oui » (ou le bouton Envoyer) avant de l'envoyer.
+    private func proposerMessage(_ p: PatientCar, texteImpose: String? = nil) {
+        guard let m = modele, !numero(p).isEmpty else { return }
+        let mn = minutesRestantes(p)
+        let texte = texteImpose ?? "Bonjour, \(qui) arrive chez vous dans environ \(mn) minutes."
+        smsEnAttente = (p, texte)
+        let envoyer = CPAlertAction(title: "Envoyer", style: .default) { [weak self] _ in self?.confirmerMessage(true) }
+        let annuler = CPAlertAction(title: "Annuler", style: .cancel) { [weak self] _ in self?.confirmerMessage(false) }
+        m.present(navigationAlert: CPNavigationAlert(titleVariants: [p.masque ? "Message à la prochaine visite" : "Message à \(p.nom)"],
+                                                     subtitleVariants: [texte + " Dites « oui » pour envoyer.", texte],
+                                                     image: nil,
+                                                     primaryAction: envoyer, secondaryAction: annuler, duration: 0),
+                  animated: true)
+        parler("Message pour \(p.nomGuidage). \(texte) Je l'envoie ?", puis: { [weak self] in
+            self?.ecouterReponse()
+        })
+    }
+
+    private func confirmerMessage(_ ok: Bool) {
+        arreterEcoute()
+        modele?.dismissNavigationAlert(animated: true, completion: { _ in })
+        guard let attente = smsEnAttente else { return }
+        smsEnAttente = nil
+        guard ok else { parler("Message annulé."); return }
+        var c = URLComponents()
+        c.scheme = "sms"
+        c.path = numero(attente.0)
+        c.queryItems = [URLQueryItem(name: "body", value: attente.1)]
+        if let url = c.url { scene?.open(url, options: nil, completionHandler: nil) }
+    }
+
+    private func ecouterReponse() {
+        guard smsEnAttente != nil, let reco = reco, reco.isAvailable else { return }
+        SFSpeechRecognizer.requestAuthorization { [weak self] etat in
+            DispatchQueue.main.async {
+                guard etat == .authorized else { return }
+                AVAudioSession.sharedInstance().requestRecordPermission { ok in
+                    DispatchQueue.main.async { if ok { self?.demarrerEcoute(reco) } }
+                }
+            }
+        }
+    }
+
+    private func demarrerEcoute(_ reco: SFSpeechRecognizer) {
+        guard smsEnAttente != nil else { return }
+        let s = AVAudioSession.sharedInstance()
+        try? s.setCategory(.playAndRecord, mode: .measurement, options: [.duckOthers, .allowBluetooth, .defaultToSpeaker])
+        try? s.setActive(true)
+        let d = SFSpeechAudioBufferRecognitionRequest()
+        d.shouldReportPartialResults = true
+        if reco.supportsOnDeviceRecognition { d.requiresOnDeviceRecognition = true }
+        demandeReco = d
+        let entree = moteur.inputNode
+        entree.removeTap(onBus: 0)
+        entree.installTap(onBus: 0, bufferSize: 1024, format: entree.outputFormat(forBus: 0)) { buf, _ in d.append(buf) }
+        moteur.prepare()
+        do { try moteur.start() } catch { arreterEcoute(); return }
+        tacheReco = reco.recognitionTask(with: d) { [weak self] res, err in
+            let t = res?.bestTranscription.formattedString.lowercased() ?? ""
+            DispatchQueue.main.async {
+                guard let self = self, self.smsEnAttente != nil else { return }
+                if ["oui", "envoie", "envoyer", "vas-y"].contains(where: { t.contains($0) }) { self.confirmerMessage(true) }
+                else if ["non", "annule", "stop"].contains(where: { t.contains($0) }) { self.confirmerMessage(false) }
+                else if err != nil { self.arreterEcoute() }
+            }
+        }
+        minuteurReco?.invalidate()
+        minuteurReco = Timer.scheduledTimer(withTimeInterval: 8, repeats: false) { [weak self] _ in self?.arreterEcoute() }
+    }
+
+    private func arreterEcoute() {
+        minuteurReco?.invalidate()
+        minuteurReco = nil
+        if moteur.isRunning {
+            moteur.stop()
+            moteur.inputNode.removeTap(onBus: 0)
+        }
+        demandeReco?.endAudio()
+        tacheReco?.cancel()
+        demandeReco = nil
+        tacheReco = nil
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 
     // MARK: Aperçu de l'itinéraire
@@ -267,10 +503,10 @@ final class TourneeCarPlay: NSObject {
             self.route = r
             self.dessiner(r, p)
             let dest = MKMapItem(placemark: MKPlacemark(coordinate: p.coord))
-            dest.name = p.nom
+            dest.name = p.masque ? "Prochaine visite" : p.nom
             let choix = CPRouteChoice(summaryVariants: [self.resume(r)],
                                       additionalInformationVariants: [p.adresse],
-                                      selectionSummaryVariants: [p.nom])
+                                      selectionSummaryVariants: [dest.name ?? ""])
             let t = CPTrip(origin: MKMapItem.forCurrentLocation(), destination: dest, routeChoices: [choix])
             self.trajet = t
             let textes = CPTripPreviewTextConfiguration(startButtonTitle: "Go",
@@ -310,11 +546,13 @@ final class TourneeCarPlay: NSObject {
         let c = vue.carte
         if let t = traceRoute { c.removeOverlay(t) }
         if let m = marqueur { c.removeAnnotation(m) }
+        if let t = traceRoute { vueTableau.carte.removeOverlay(t) }
         traceRoute = r.polyline
         c.addOverlay(r.polyline, level: .aboveRoads)
+        if tableau != nil { vueTableau.carte.addOverlay(r.polyline, level: .aboveRoads) }
         let a = MKPointAnnotation()
         a.coordinate = p.coord
-        a.title = p.nom
+        a.title = p.masque ? nil : p.nom
         marqueur = a
         c.addAnnotation(a)
         if session == nil {
@@ -325,7 +563,7 @@ final class TourneeCarPlay: NSObject {
     }
 
     private func effacerTrace() {
-        if let t = traceRoute { vue.carte.removeOverlay(t) }
+        if let t = traceRoute { vue.carte.removeOverlay(t); vueTableau.carte.removeOverlay(t) }
         if let m = marqueur { vue.carte.removeAnnotation(m) }
         traceRoute = nil
         marqueur = nil
@@ -346,14 +584,34 @@ final class TourneeCarPlay: NSObject {
         construireManoeuvres()
         majBoutons()
         vue.carte.setUserTrackingMode(.followWithHeading, animated: true)
-        if let e = etapes.first { parler(e.instructions.isEmpty ? "C'est parti." : e.instructions) }
+        vueTableau.carte.setUserTrackingMode(.followWithHeading, animated: true)
+        retardSignale = false
+        if let p = cible {
+            parler("En route vers \(p.nomGuidage).")
+            if let e = etapes.first, !e.instructions.isEmpty { parler(e.instructions) }
+            if let m = modele {
+                let ok = CPAlertAction(title: "OK", style: .cancel) { _ in m.dismissNavigationAlert(animated: true, completion: { _ in }) }
+                let appel = CPAlertAction(title: "Appeler", style: .default) { [weak self] _ in
+                    m.dismissNavigationAlert(animated: true, completion: { _ in })
+                    self?.appeler(p)
+                }
+                m.present(navigationAlert: CPNavigationAlert(titleVariants: [p.masque ? "Prochaine visite" : "Vers \(p.nom)"],
+                                                             subtitleVariants: [p.adresse],
+                                                             image: nil,
+                                                             primaryAction: p.tel.isEmpty ? ok : appel,
+                                                             secondaryAction: p.tel.isEmpty ? nil : ok,
+                                                             duration: 6),
+                          animated: true)
+            }
+        }
         afficherEtape()
     }
 
     private func construireManoeuvres() {
         manoeuvres = etapes.map { e in
             let mn = CPManeuver()
-            let texte = e.instructions.isEmpty ? "Continuer" : e.instructions
+            var texte = e.instructions.isEmpty ? "Continuer" : e.instructions
+            if e == etapes.last, let p = cible { texte = p.masque ? "Arrivée à destination" : "Arrivée chez \(p.nom)" }
             mn.instructionVariants = [texte]
             if let img = UIImage(systemName: symbole(texte)) {
                 mn.symbolImage = img
@@ -414,6 +672,7 @@ final class TourneeCarPlay: NSObject {
         let total = reste + apres
         let temps = r.distance > 0 ? r.expectedTravelTime * total / r.distance : 0
         modele?.updateEstimates(estimation(total, temps), for: t)
+        verifierRetard(p, secondes: temps)
     }
 
     private func seuilAnnonce(_ vitesse: CLLocationSpeed) -> Double {
@@ -452,7 +711,13 @@ final class TourneeCarPlay: NSObject {
         guard let p = cible, let m = modele else { return }
         session?.finishTrip()
         session = nil
-        parler("Vous êtes arrivé chez \(p.nom).")
+        if p.id == "retour" {
+            session = nil
+            parler("Vous êtes \(fem ? "arrivée" : "arrivé"). Bonne fin de journée.")
+            terminerGuidage(annule: false)
+            return
+        }
+        parler("Vous êtes \(fem ? "arrivée" : "arrivé")" + (p.masque ? "." : " chez \(p.nom).") + (p.note.isEmpty ? "" : " Note : \(p.note)"))
         let fait = CPAlertAction(title: "Visite faite", style: .default) { [weak self] _ in
             m.dismissNavigationAlert(animated: true, completion: { _ in })
             self?.marquerFaite(p)
@@ -460,14 +725,94 @@ final class TourneeCarPlay: NSObject {
         let fermer = CPAlertAction(title: "Fermer", style: .cancel) { _ in
             m.dismissNavigationAlert(animated: true, completion: { _ in })
         }
-        let a = CPNavigationAlert(titleVariants: ["Arrivé chez \(p.nom)"],
-                                  subtitleVariants: [p.adresse],
+        let ar = fem ? "Arrivée" : "Arrivé"
+        let a = CPNavigationAlert(titleVariants: [p.masque ? ar : "\(ar) chez \(p.nom)"],
+                                  subtitleVariants: [p.note.isEmpty ? p.adresse : p.note],
                                   image: nil,
                                   primaryAction: fait,
                                   secondaryAction: fermer,
                                   duration: 0)
         m.present(navigationAlert: a, animated: true)
         terminerGuidage(annule: false)
+    }
+
+    func rentrer() {
+        guard let r = retour else { return }
+        choisir(PatientCar(id: "retour", nom: r.nom, adresse: r.adresse, lat: r.lat, lon: r.lon,
+                           tel: "", urgent: false, masque: false, note: "", creneau: ""))
+    }
+
+    func allerChez(_ id: String) -> Bool {
+        guard connecte else { return false }
+        if id == "retour" { rentrer(); return retour != nil }
+        guard let p = patients.first(where: { $0.id == id }) else { return false }
+        choisir(p)
+        return true
+    }
+
+    func suivant() -> PatientCar? {
+        guard connecte, let p = patients.first else { return nil }
+        choisir(p)
+        return p
+    }
+
+    /// Prévient si l'heure d'arrivée dépasse le créneau du patient (matin : 12 h, après-midi : 18 h).
+    private func verifierRetard(_ p: PatientCar, secondes: TimeInterval) {
+        guard !retardSignale, !p.creneau.isEmpty, let m = modele else { return }
+        let limite = p.creneau == "am" ? 12 : p.creneau == "pm" ? 18 : 0
+        guard limite > 0, let fin = Calendar.current.date(bySettingHour: limite, minute: 0, second: 0, of: Date()) else { return }
+        let arrivee = Date().addingTimeInterval(secondes)
+        guard arrivee > fin else { return }
+        retardSignale = true
+        let f = DateFormatter()
+        f.dateFormat = "H:mm"
+        let h = f.string(from: arrivee)
+        let creneau = p.creneau == "am" ? "du matin" : "de l'après-midi"
+        let texte = "Bonjour, \(qui) a un peu de retard et sera chez vous vers \(h.replacingOccurrences(of: ":", with: " h "))."
+        let prevenir = CPAlertAction(title: "Prévenir", style: .default) { [weak self] _ in
+            m.dismissNavigationAlert(animated: true, completion: { _ in
+                self?.proposerMessage(p, texteImpose: texte)
+            })
+        }
+        let ok = CPAlertAction(title: "OK", style: .cancel) { _ in m.dismissNavigationAlert(animated: true, completion: { _ in }) }
+        m.present(navigationAlert: CPNavigationAlert(titleVariants: ["Retard prévu"],
+                                                     subtitleVariants: ["Arrivée vers \(h), après le créneau \(creneau)"],
+                                                     image: nil,
+                                                     primaryAction: p.tel.isEmpty ? ok : prevenir,
+                                                     secondaryAction: p.tel.isEmpty ? nil : ok,
+                                                     duration: 0),
+                  animated: true)
+        parler("Retard prévu chez \(p.nomGuidage) : arrivée vers \(h).")
+    }
+
+    // MARK: Écran d'accueil CarPlay (tableau de bord)
+
+    func connecterTableau(_ c: CPDashboardController, window: UIWindow) {
+        tableau = c
+        window.rootViewController = vueTableau
+        vueTableau.loadViewIfNeeded()
+        vueTableau.carte.delegate = self
+        vueTableau.carte.setUserTrackingMode(.follow, animated: false)
+        if let t = traceRoute { vueTableau.carte.addOverlay(t, level: .aboveRoads) }
+        majTableau()
+    }
+
+    func deconnecterTableau() {
+        tableau = nil
+    }
+
+    private func majTableau() {
+        guard let c = tableau else { return }
+        var b: [CPDashboardButton] = []
+        if let p = patients.first {
+            b.append(CPDashboardButton(titleVariants: ["Patient suivant"], subtitleVariants: [p.titre(1)],
+                                       image: UIImage(systemName: "cross.case.fill")!) { [weak self] _ in _ = self?.suivant() })
+        }
+        if let r = retour {
+            b.append(CPDashboardButton(titleVariants: ["Rentrer"], subtitleVariants: [r.nom],
+                                       image: UIImage(systemName: "house.fill")!) { [weak self] _ in self?.rentrer() })
+        }
+        c.shortcutButtons = b
     }
 
     private func marquerFaite(_ p: PatientCar) {
@@ -530,7 +875,8 @@ final class TourneeCarPlay: NSObject {
 
     // MARK: Voix
 
-    private func parler(_ texte: String) {
+    private func parler(_ texte: String, puis: (() -> Void)? = nil) {
+        apresParole = puis
         let s = AVAudioSession.sharedInstance()
         try? s.setCategory(.playback, mode: .voicePrompt, options: [.duckOthers, .interruptSpokenAudioAndMixWithOthers])
         try? s.setActive(true)
@@ -576,6 +922,7 @@ extension TourneeCarPlay: MKMapViewDelegate {
 extension TourneeCarPlay: AVSpeechSynthesizerDelegate {
     func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
         if !synthesizer.isSpeaking {
+            if let f = apresParole { apresParole = nil; f(); return }
             try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         }
     }

@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Domicile écoute votre « oui » ou « non » pour confirmer l'envoi d'un message au patient depuis CarPlay.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Domicile reconnaît votre réponse « oui » ou « non » sur l'iPhone pour confirmer l'envoi d'un message pendant la conduite.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Domicile utilise votre position pour calculer l'ordre des visites et vous guider jusqu'au patient. Elle reste sur votre téléphone.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
@@ -9,7 +13,7 @@
   <key>CAPACITOR_DEBUG</key>
 	<string>$(CAPACITOR_DEBUG)</string>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>en</string>
+	<string>fr</string>
 	<key>CFBundleDisplayName</key>
         <string>Domicile</string>
 	<key>CFBundleExecutable</key>
@@ -26,6 +30,8 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>CPSupportsDashboardNavigationScene</key>
+	<true/>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>location</string>
@@ -39,6 +45,17 @@
     <true/>
     <key>UISceneConfigurations</key>
     <dict>
+      <key>CPTemplateApplicationDashboardSceneSessionRoleApplication</key>
+      <array>
+        <dict>
+          <key>UISceneConfigurationName</key>
+          <string>CarPlay tableau</string>
+          <key>UISceneClassName</key>
+          <string>CPTemplateApplicationDashboardScene</string>
+          <key>UISceneDelegateClassName</key>
+          <string>$(PRODUCT_MODULE_NAME).CarPlayTableauDelegate</string>
+        </dict>
+      </array>
       <key>CPTemplateApplicationSceneSessionRoleApplication</key>
       <array>
         <dict>
