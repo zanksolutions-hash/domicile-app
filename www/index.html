@@ -23,6 +23,8 @@
 <meta name="theme-color" content="#f4f4f2">
 <title>Domicile</title>
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://cdn.apple-mapkit.com" crossorigin>
+<link rel="preconnect" href="https://tournee-sync.zank-solutions.workers.dev" crossorigin>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="Domicile bêta">
@@ -502,7 +504,7 @@ dialog.mapd.nuit{background:#131a24}
 </style>
 </head>
 <body class="locked">
-<div class="splash" id="splash" aria-hidden="true"><p class="sp-word"><i class="sp-l">D</i><svg id="spS" viewBox="16 16 68 69"><path class="sp-plan" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><path class="sp-route" id="spR" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><circle class="sp-dep" cx="66" cy="26" r="7"/><g class="sp-dest"><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></g><circle class="sp-car" id="spC" cx="73" cy="30" r="4.2"/></svg><i class="sp-l">micile</i></p><p class="sp-pied">version 1.20.0<br>by Zank Solutions</p></div>
+<div class="splash" id="splash" aria-hidden="true"><p class="sp-word"><i class="sp-l">D</i><svg id="spS" viewBox="16 16 68 69"><path class="sp-plan" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><path class="sp-route" id="spR" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><circle class="sp-dep" cx="66" cy="26" r="7"/><g class="sp-dest"><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></g><circle class="sp-car" id="spC" cx="73" cy="30" r="4.2"/></svg><i class="sp-l">micile</i></p><p class="sp-pied">version 1.21.0<br>by Zank Solutions</p></div>
 <script>(function(){var place,s=document.getElementById('splash'),g=document.getElementById('spS'),r=document.getElementById('spR'),c=document.getElementById('spC'),L=r.getTotalLength(),t0=0,D=1100,place=function(){if(s.classList.contains('mot'))return;g.style.transition='none';g.style.transform='none';var b=g.getBoundingClientRect(),w=s.getBoundingClientRect(),z=Math.min(3.99,w.width*.418/b.width);g.style.transform='translate('+(w.left+w.width/2-b.left-b.width/2)+'px,'+(w.top+w.height*.46-b.top-b.height/2)+'px) scale('+z+')';g.getBoundingClientRect();g.style.transition=''};place();if(document.fonts)document.fonts.ready.then(place);var fin=function(){s.classList.add('out');setTimeout(function(){s.remove()},420)},pose=function(){s.classList.add('fait');setTimeout(function(){s.classList.add('mot')},380);setTimeout(fin,1900)};if(matchMedia('(prefers-reduced-motion: reduce)').matches){s.classList.add('fait','mot','net');return setTimeout(fin,700)}r.style.strokeDasharray=L;r.style.strokeDashoffset=-L;function f(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,p=r.getPointAtLength(L*(1-e));r.style.strokeDashoffset=-L*(1-e);c.setAttribute('cx',p.x);c.setAttribute('cy',p.y);if(k<1)requestAnimationFrame(f);else pose()}setTimeout(function(){requestAnimationFrame(f)},250)})()</script>
 <div class="auth" id="auth" hidden>
   <div class="auth-in">
@@ -802,7 +804,7 @@ dialog.mapd.nuit{background:#131a24}
 
     <div class="danger"><button class="link" type="button" id="syDelAcc">Supprimer mon compte</button></div>
     <p class="hint" style="text-align:center">Version bêta : import d'une liste, carte et guidage intégré en test. La version habituelle reste disponible <a href="../tournee/" style="color:inherit">à son adresse</a>.</p>
-    <p class="ver"><span class="logo xs" aria-hidden="true"><i class="ld">D</i><svg viewBox="16 16 68 69"><path d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="66" cy="26" r="7" fill="#f4f4f2" stroke="currentColor" stroke-width="4.5"/><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></svg>micile</span>Domicile bêta · version 1.20.0</p>
+    <p class="ver"><span class="logo xs" aria-hidden="true"><i class="ld">D</i><svg viewBox="16 16 68 69"><path d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="66" cy="26" r="7" fill="#f4f4f2" stroke="currentColor" stroke-width="4.5"/><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></svg>micile</span>Domicile bêta · version 1.21.0</p>
   </section>
 
   <dialog class="sheet" id="goSheet" aria-labelledby="goT">
@@ -1122,14 +1124,16 @@ dialog.mapd.nuit{background:#131a24}
     return CAR}
   function carSync(todo){
     if(!G||!carPlug())return;
-    var l=todo.filter(function(p){return p.lat!=null&&!p.ev}).map(function(p){var f=bk(p);return{id:p.id,nom:navNom(p),masque:G.nom==='masque',adresse:p.label||p.addr||'',lat:+p.lat,lon:+p.lon,tel:f&&f.phone||'',note:f&&f.note||'',urgent:!!p.urgent}});
-    var s=JSON.stringify(l);if(s===carDer)return;carDer=s;
-    CAR.maj({patients:l}).catch(function(){carDer=''});
+    var l=todo.filter(function(p){return p.lat!=null&&!p.ev}).map(function(p){var f=bk(p);return{id:p.id,nom:navNom(p),masque:G.nom==='masque',adresse:p.label||p.addr||'',lat:+p.lat,lon:+p.lon,tel:f&&f.phone||'',note:f&&f.note||'',creneau:f&&f.slot||'',urgent:!!p.urgent}});
+    var r=retPt(),ret=r&&r.lat!=null?{nom:S.set.retTo==='dom'?'Domicile':'Cabinet',adresse:r.label||r.addr||'',lat:+r.lat,lon:+r.lon}:null;
+    var s=JSON.stringify([l,ret,qui()]);if(s===carDer)return;carDer=s;
+    CAR.maj({patients:l,retour:ret,qui:qui(),fem:fem()}).catch(function(){carDer=''});
   }
   function render(){
     renderDays();
     var o=ordered(),todo=o.filter(nd),fut=future();
     try{carSync(todo)}catch(e){}
+    try{mapPrecharger()}catch(e){}
     var E=etas(todo),eta=E.eta,end=endTxt(E),home=retPt();
     if(!o.length){
       list.innerHTML='<li class="empty">'+(fut?'Aucune visite prévue '+(S.cur===day(Date.now()+864e5)?'demain':'ce jour-là')+'.<br>Choisissez les patients à voir, puis calculez l\'ordre depuis votre point de départ.<br>':'Aucune visite pour l\'instant.<br>Choisissez les patients à voir, puis calculez l\'ordre depuis votre position.<br>')+'<button class="pill glow" type="button" data-tab="'+(S.book.length?'book':'new')+'">'+(S.book.length?'Choisir mes patients':'Ajouter un patient')+'</button></li>';
@@ -1159,7 +1163,7 @@ dialog.mapd.nuit{background:#131a24}
             (fut&&!p.done?'':'<button class="pill soft" type="button" data-act="done">'+(p.done?'Remettre':'Fait')+'</button>')+
             (p.done?'':'<button class="pill go" type="button" data-act="go">'+ICON.go+'Y aller</button>')+
           '</div>'+
-          (tel&&!p.done&&!fut?'<div class="acts sub"><a class="pill soft" href="tel:'+tel+'">'+ICON.tel+'Appeler</a><a class="pill soft" data-smsid="'+esc(p.id)+'" href="sms:'+tel+'?&body='+encodeURIComponent('Bonjour, le docteur arrive chez vous dans environ '+mins+' minutes.')+'">'+ICON.sms+'Prévenir par SMS</a></div>':'')+
+          (tel&&!p.done&&!fut?'<div class="acts sub"><a class="pill soft" href="tel:'+tel+'">'+ICON.tel+'Appeler</a><a class="pill soft" data-smsid="'+esc(p.id)+'" href="sms:'+tel+'?&body='+encodeURIComponent('Bonjour, '+qui()+' arrive chez vous dans environ '+mins+' minutes.')+'">'+ICON.sms+'Prévenir par SMS</a></div>':'')+
           '<button class="del ico" type="button" data-act="del" aria-label="Retirer '+esc(p.name)+' de la tournée">'+ICON.del+'</button></li>'+(p===todo[todo.length-1]?backLi:'');
       }).join('');
     }
@@ -1930,6 +1934,16 @@ dialog.mapd.nuit{background:#131a24}
 
   /* ---------- écran de connexion ---------- */
   var TITRE={generaliste:1,specialiste:1};
+  /* qui arrive : la profession choisie dans le compte, accordée au genre (SMS au patient, CarPlay) */
+  function fem(){var m=Y&&Y.moi;return!!m&&m.genre==='femme'}
+  function qui(){
+    var m=Y&&Y.moi||{},s=m.specialite,g=m.genre;
+    if(s==='generaliste'||s==='specialiste')return g==='femme'?'la docteure':g==='homme'?'le docteur':'votre médecin';
+    if(s==='infirmier')return g==='femme'?"l'infirmière":g==='homme'?"l'infirmier":'votre infirmier';
+    if(s==='kine')return g==='femme'?'la kiné':g==='homme'?'le kiné':'votre kiné';
+    if(s==='sage-femme')return'votre sage-femme';
+    return g==='femme'?'votre soignante':'votre soignant';
+  }
   function nomAffiche(m){
     if(!m)return'';
     return TITRE[m.specialite]?(m.genre==='femme'?'Docteure ':'Docteur ')+m.nom:m.prenom;
@@ -2345,27 +2359,40 @@ dialog.mapd.nuit{background:#131a24}
   });
 
   /* ---------- bêta : carte intégrée (MapLibre, fond OpenFreeMap sur données OpenStreetMap) ---------- */
-  var ML='https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl',STYLE='https://tiles.openfreemap.org/styles/liberty',SOMBRE='https://tiles.openfreemap.org/styles/dark',ROUTE='https://router.project-osrm.org/route/v1/driving/';
+  var STYLE='https://tiles.openfreemap.org/styles/liberty',SOMBRE='https://tiles.openfreemap.org/styles/dark',ROUTE='https://router.project-osrm.org/route/v1/driving/';
   var mlP=null,map=null,mapOk=null,mks=[],mapSeq=0,mapSel=null;
   var HOUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>';
   /* carte Apple (MapKit JS) : chargée en priorité, avec un jeton de 30 minutes délivré par le serveur aux soignants connectés.
      Elle est enveloppée dans un petit adaptateur qui imite la partie de MapLibre utilisée ici (repères, tracés, caméra) :
      le reste du code ne change pas, et MapLibre reste la solution de secours si la carte Apple ne se charge pas. */
-  var MKJS='https://cdn.apple-mapkit.com/mk/5.x.x/mapkit.core.js',APPLE=false;
-  function mkJeton(){return api('/mapkit').then(ok).then(function(j){if(!j.jeton)throw new Error('jeton');return j.jeton})}
+  var MKJS='https://cdn.apple-mapkit.com/mk/5.x.x/mapkit.core.js',MKLIB=['map','annotations','overlays'],APPLE=false;
+  /* jeton gardé sur l'appareil jusqu'à 2 minutes avant son expiration : la carte s'ouvre sans attendre le serveur */
+  var MKJ='domicile-beta-mkjeton';
+  function mkExp(t){try{return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).exp*1000}catch(e){return 0}}
+  function mkGarde(){try{var t=localStorage.getItem(MKJ);if(t&&mkExp(t)-Date.now()>12e4)return t}catch(e){}return null}
+  function mkJeton(neuf){var t=!neuf&&mkGarde();if(t)return Promise.resolve(t);
+    return api('/mapkit').then(ok).then(function(j){if(!j.jeton)throw new Error('jeton');try{localStorage.setItem(MKJ,j.jeton)}catch(e){}return j.jeton})}
+  /* jeton et script Apple partent en même temps ; au-delà de 8 s on bascule sur MapLibre */
+  var mkS=null;
+  function mkScript(){return mkS||(mkS=new Promise(function(res,rej){
+    var s=document.createElement('script');s.src=MKJS;s.crossOrigin='anonymous';s.async=true;s.dataset.libraries=MKLIB.join(',');
+    s.onload=res;s.onerror=function(){s.remove();mkS=null;rej(new Error('mapkit'))};document.head.appendChild(s);
+  }))}
   function mkCharger(){
     if(!Y||!Y.session)return Promise.reject(new Error('hors connexion'));
-    return mkJeton().then(function(t0){return new Promise(function(res,rej){
-      var s=document.createElement('script');s.src=MKJS;s.crossOrigin='anonymous';
-      s.onload=function(){
-        var premier=t0;
-        try{mapkit.init({language:'fr',authorizationCallback:function(done){if(premier){var x=premier;premier=null;done(x)}else mkJeton().then(done,function(){})}})}catch(e){return rej(e)}
-        mapkit.load(['full-map']).then(function(){window.maplibregl=mkAdapt();APPLE=true;res()},rej);
-      };
-      s.onerror=function(){s.remove();rej(new Error('mapkit'))};
-      document.head.appendChild(s);
+    var fini=false;
+    var go=Promise.all([mkJeton(),mkScript()]).then(function(r){return new Promise(function(res,rej){
+      var premier=r[0];
+      try{mapkit.init({language:'fr',authorizationCallback:function(done){if(premier){var x=premier;premier=null;done(x)}else mkJeton(true).then(done,function(){})}})}catch(e){return rej(e)}
+      mapkit.load(MKLIB).then(function(){if(fini)return;fini=true;window.maplibregl=mkAdapt();APPLE=true;res()},rej);
     })});
+    return Promise.race([go,new Promise(function(_,rej){setTimeout(function(){if(!fini){fini=true;rej(new Error('lent'))}},20000)})]);
   }
+  /* préchargement discret peu après l'ouverture de l'appli, pour que la carte soit prête quand on l'ouvre */
+  mkScript().catch(function(){mkS=null});  /* le script Apple se télécharge dès l'ouverture, même avant la connexion */
+  var mapPre=false;
+  function mapPrecharger(){if(mapPre||!Y||!Y.session||navigator.onLine===false)return;mapPre=true;
+    mapReady().catch(function(){mapPre=false})}
   function mkAdapt(){
     var K=mapkit,C=function(c){return new K.Coordinate(+c[1],+c[0])},CH=K.Map.ColorSchemes;
     function P(p){p=p||{};return new K.Padding(p.top||0,p.right||0,p.bottom||0,p.left||0)}
@@ -2448,15 +2475,8 @@ dialog.mapd.nuit{background:#131a24}
     return{Map:Carte,Marker:Marker,LngLatBounds:Bounds,GeolocateControl:Geo,apple:true};
   }
   function mapLib(){
-    return mlP||(mlP=mkCharger().catch(function(){return mapLibre()}));
-  }
-  function mapLibre(){
-    return new Promise(function(ok,ko){
-      var l=document.createElement('link');l.rel='stylesheet';l.href=ML+'.css';document.head.appendChild(l);
-      var s=document.createElement('script');s.src=ML+'.js';s.onload=ok;
-      s.onerror=function(){mlP=null;s.remove();l.remove();ko(new Error('La carte a besoin d\'une connexion internet.'))};
-      document.head.appendChild(s);
-    });
+    return mlP||(mlP=mkCharger().catch(function(e){mlP=null;mkS=null;
+      throw new Error(navigator.onLine===false?'La carte a besoin d’une connexion internet.':e&&e.message==='hors connexion'?'Connectez-vous pour afficher la carte.':'La carte Apple ne s’est pas chargée. Réessayez dans un instant.')}));
   }
   var VIDE={type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[]}};
   function mapLine(c,real){
@@ -2608,7 +2628,7 @@ dialog.mapd.nuit{background:#131a24}
     e.preventDefault();
     var base=a.getAttribute('href').split('?')[0],lab=a.innerHTML;
     var go=function(sec){var m=sec!=null?Math.max(5,Math.round(sec/300)*5):(p.dur!=null?Math.max(5,Math.round(p.dur/300)*5):15);a.innerHTML=lab;
-      location.href=base+'?&body='+encodeURIComponent('Bonjour, le docteur arrive chez vous dans environ '+m+' minutes.')};
+      location.href=base+'?&body='+encodeURIComponent('Bonjour, '+qui()+' arrive chez vous dans environ '+m+' minutes.')};
     if(nav&&!nav.done&&nav.dest&&nav.dest.id===p.id&&nav.tl!=null)return go(nav.tl);
     if(!navigator.geolocation||navigator.onLine===false)return go(null);
     a.textContent='Calcul…';
@@ -2881,7 +2901,7 @@ dialog.mapd.nuit{background:#131a24}
     map.getSource('man').setData(VIDE);n.ah.getElement().style.visibility='hidden';
     map.easeTo({center:[+p.lon,+p.lat],pitch:50,zoom:17,padding:navPays()?{top:20,bottom:20,left:320,right:0}:{top:120,bottom:170,left:0,right:0},duration:900});
     $('navDone').hidden=!(p.id&&S.patients.indexOf(p)>=0&&!p.done&&!p.ev);
-    navSms('Bonjour, le docteur est arrivé devant chez vous.');
+    navSms('Bonjour, '+qui()+' est '+(fem()?'arrivée':'arrivé')+' devant chez vous.');
     var cote=((n.st&&n.st[n.st.length-1].s.maneuver.modifier)||'');
     dire('Vous êtes arrivé'+(/right/.test(cote)?'. La destination est sur votre droite':/left/.test(cote)?'. La destination est sur votre gauche':''));
   }
@@ -2911,7 +2931,7 @@ dialog.mapd.nuit{background:#131a24}
     n.dn=dn;if(n.mk!==k)navMan(k);
     $('navRue').innerHTML=cur.s.name?'<span>'+esc(cur.s.name)+'</span>':'';$('navRue').hidden=!cur.s.name;
     if(sv&&nx.s.distance<300&&!/^exit/.test(sv.s.maneuver.type)){$('navNx').innerHTML='<span>Puis</span>'+navIc(sv.s)+'<span>'+esc(sv.txt)+'</span>';$('navNx').hidden=false}
-    n.tl=tl;navSms('Bonjour, le docteur arrive chez vous dans environ '+Math.max(5,Math.round(tl/300)*5)+' minutes.');
+    n.tl=tl;navSms('Bonjour, '+qui()+' arrive chez vous dans environ '+Math.max(5,Math.round(tl/300)*5)+' minutes.');
     $('navEta').textContent=mn(tl);$('navSub').textContent=km(rest)+' · arrivée '+hm(Date.now()+tl*1000);
     var vt=p.spd!=null&&p.spd>=0?p.spd:13,pres=Math.max(45,Math.min(130,vt*6));
     if(!n.ann[k])n.ann[k]=navAnn(k,vt);var A=n.ann[k];
@@ -2934,7 +2954,7 @@ dialog.mapd.nuit{background:#131a24}
     $('navCom').hidden=false;$('navCom').classList.toggle('off',!n.tel);
     $('navTel').innerHTML=ICON.tel;$('navSms').innerHTML=ICON.sms;
     ['navTel','navSms'].forEach(function(i){$(i).removeAttribute('href');$(i).setAttribute('aria-disabled',n.tel?'false':'true')});
-    if(n.tel){$('navTel').href='tel:'+n.tel;navSms('Bonjour, le docteur arrive chez vous dans environ '+(pt.dur!=null?Math.max(5,Math.round(pt.dur/300)*5):15)+' minutes.')}
+    if(n.tel){$('navTel').href='tel:'+n.tel;navSms('Bonjour, '+qui()+' arrive chez vous dans environ '+(pt.dur!=null?Math.max(5,Math.round(pt.dur/300)*5):15)+' minutes.')}
     dire('Guidage lancé');
     try{var R=document.documentElement;if(G.plein&&!window.Capacitor&&R.requestFullscreen&&!document.fullscreenElement)R.requestFullscreen({navigationUI:'hide'}).catch(function(){})}catch(e){}
     mapReady().then(function(){
