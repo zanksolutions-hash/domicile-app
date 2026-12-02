@@ -36,7 +36,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     func application(_ application: UIApplication,
                      configurationForConnecting connectingSceneSession: UISceneSession,
                      options: UIScene.ConnectionOptions) -> UISceneConfiguration {
-        if connectingSceneSession.role == UISceneSession.Role.carTemplateApplicationDashboard {
+        if connectingSceneSession.role.rawValue == "CPTemplateApplicationDashboardSceneSessionRoleApplication" {
             let tab = UISceneConfiguration(name: "CarPlay tableau", sessionRole: connectingSceneSession.role)
             tab.delegateClass = CarPlayTableauDelegate.self
             return tab
