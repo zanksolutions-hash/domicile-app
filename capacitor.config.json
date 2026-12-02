@@ -1,0 +1,13 @@
+{
+  "appId": "be.zanksolutions.domicile",
+  "appName": "Domicile",
+  "webDir": "www",
+  "backgroundColor": "#f4f4f2",
+  "android": {
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#f4f4f2"
+  }
+}

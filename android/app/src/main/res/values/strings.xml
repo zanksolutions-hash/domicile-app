@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Domicile</string>
+    <string name="title_activity_main">Domicile</string>
+    <string name="package_name">be.zanksolutions.domicile</string>
+    <string name="custom_url_scheme">be.zanksolutions.domicile</string>
+</resources>
