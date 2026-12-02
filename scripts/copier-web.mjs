@@ -25,7 +25,26 @@ remplace("'serviceWorker' in navigator&&location.protocol==='https:'", "'service
 h = h.replace(/var GCID='[^']*';/, "var GCID='';");
 // 3. Pas de réglage « plein écran » : l'appli l'est déjà, et le plein écran web d'iOS masque la carte de guidage.
 remplace('<label class="sw">Plein écran au lancement <input type="checkbox" data-g="plein"></label>', '', 'plein écran');
-// 4. Titre de l'appli
+// 4. Localisation native : la vue web d'iOS redemande l'autorisation « localhost » à chaque usage.
+//    On remplace navigator.geolocation par le module natif (une seule autorisation, celle de l'appli).
+remplace('<head>', `<head>
+<script>
+(function(){
+  var C=window.Capacitor,G=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.Geolocation;if(!G)return;
+  var ids={},n=0;
+  function pos(p){var c=p.coords||{};return{timestamp:p.timestamp||Date.now(),coords:{latitude:c.latitude,longitude:c.longitude,accuracy:c.accuracy,altitude:c.altitude==null?null:c.altitude,altitudeAccuracy:c.altitudeAccuracy==null?null:c.altitudeAccuracy,heading:c.heading==null?null:c.heading,speed:c.speed==null?null:c.speed}}}
+  function err(e){var m=e&&e.message||'';return{code:/denied|permission|refus/i.test(m)?1:/timeout/i.test(m)?3:2,message:m,PERMISSION_DENIED:1,POSITION_UNAVAILABLE:2,TIMEOUT:3}}
+  var geo={
+    getCurrentPosition:function(ok,ko,o){G.getCurrentPosition(o||{}).then(function(p){ok(pos(p))},function(e){if(ko)ko(err(e))})},
+    watchPosition:function(ok,ko,o){var k=++n;ids[k]=null;
+      G.watchPosition(o||{},function(p,e){if(e){if(ko)ko(err(e));return}if(p&&ids[k]!==false)ok(pos(p))}).then(function(id){if(ids[k]===false)G.clearWatch({id:id});else ids[k]=id});
+      return k},
+    clearWatch:function(k){var id=ids[k];if(id)G.clearWatch({id:id});ids[k]=false}
+  };
+  try{Object.defineProperty(navigator,'geolocation',{value:geo,configurable:true})}catch(e){}
+})();
+</script>`, 'localisation native');
+// 5. Titre de l'appli
 remplace('<title>Domicile bêta</title>', '<title>Domicile</title>', 'titre');
 
 writeFileSync(join(www, 'index.html'), h);

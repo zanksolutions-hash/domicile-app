@@ -1,7 +1,7 @@
 {
   "name": "domicile-app",
   "private": true,
-  "version": "1.17.2",
+  "version": "1.18.0",
   "description": "Domicile – Tournée de soins : appli Android et iPhone (Capacitor) autour de la bêta web",
   "type": "module",
   "scripts": {
@@ -14,6 +14,7 @@
     "@capacitor/android": "^8.6.3",
     "@capacitor/core": "^8.6.3",
     "@capacitor/filesystem": "^8.1.6",
+    "@capacitor/geolocation": "^8.2.6",
     "@capacitor/ios": "^8.6.3",
     "@capacitor/share": "^8.0.3",
     "@revenuecat/purchases-capacitor": "^15.0.0"
