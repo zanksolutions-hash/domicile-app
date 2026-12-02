@@ -31,9 +31,13 @@ jobs:
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
+          KID=$(printf %s "$ASC_KEY_ID" | tr -d '[:space:]'); ISS=$(printf %s "$ASC_ISSUER_ID" | tr -d '[:space:]')
           mkdir -p "$RUNNER_TEMP/asc"
-          printf '%s' "$ASC_KEY_P8" > "$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8"
+          printf '%s
+' "$ASC_KEY_P8" | tr -d '' > "$RUNNER_TEMP/asc/AuthKey_$KID.p8"
+          node scripts/verif-cle-asc.mjs "$RUNNER_TEMP/asc/AuthKey_$KID.p8" "$KID" "$ISS" be.zanksolutions.domicile
 
       - name: Archive (signée ensuite à l envoi)
         env:
@@ -41,6 +45,7 @@ jobs:
           KID: ${{ secrets.ASC_KEY_ID }}
           ISS: ${{ secrets.ASC_ISSUER_ID }}
         run: |
+          KID=$(printf %s "$KID" | tr -d '[:space:]'); ISS=$(printf %s "$ISS" | tr -d '[:space:]'); TEAM=$(printf %s "$TEAM" | tr -d '[:space:]')
           VERSION=$(node -p "require('./package.json').version")
           xcodebuild archive \
             -project ios/App/App.xcodeproj -scheme App -configuration Release \
@@ -54,6 +59,7 @@ jobs:
           KID: ${{ secrets.ASC_KEY_ID }}
           ISS: ${{ secrets.ASC_ISSUER_ID }}
         run: |
+          KID=$(printf %s "$KID" | tr -d '[:space:]'); ISS=$(printf %s "$ISS" | tr -d '[:space:]'); TEAM=$(printf %s "$TEAM" | tr -d '[:space:]')
           sed "s/EQUIPE/$TEAM/" ios/export/ExportOptions.plist > "$RUNNER_TEMP/ExportOptions.plist"
           xcodebuild -exportArchive \
             -archivePath "$RUNNER_TEMP/App.xcarchive" \
