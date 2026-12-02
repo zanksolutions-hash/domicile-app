@@ -8,6 +8,6 @@ Coque native autour de la bêta web `site/demo/tournee-beta/` (seule source du c
 - `npm run android` : ouvre le projet dans Android Studio.
 - Icônes : `node scripts/images.mjs` puis `npx capacitor-assets generate --android --ios --iconBackgroundColor "#1a1a1a" --splashBackgroundColor "#f4f4f2" --splashBackgroundColorDark "#f4f4f2"`.
 - Plugins natifs : RevenueCat (achats), Filesystem et Share (export du carnet).
-- iOS : compilé sur un Mac de GitHub puis envoyé dans TestFlight par `.github/workflows/ios-testflight.yml` (lancement à la main dans l'onglet Actions). Secrets du dépôt : `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (clé API App Store Connect, rôle Admin), posés par Nicolas uniquement. Numéro de version repris de `package.json`, numéro de build = numéro du lancement.
+- iOS : dépôt privé github.com/zanksolutions-hash/domicile-app (gh portable dans C:/Users/zanca/outils/gh). Compilé sur un Mac de GitHub puis envoyé dans TestFlight par `.github/workflows/ios-testflight.yml` (lancement à la main dans l'onglet Actions). Secrets du dépôt : `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (clé API App Store Connect, rôle Admin), posés par Nicolas uniquement. Numéro de version repris de `package.json`, numéro de build = numéro du lancement.
 
 Limites connues : connexion Google absente de l'appli (Google refuse les vues web intégrées), clés RevenueCat vides (`RC_CLE` dans la bêta).
