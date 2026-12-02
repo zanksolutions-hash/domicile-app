@@ -498,7 +498,7 @@ dialog.mapd.nuit{background:#131a24}
 </style>
 </head>
 <body class="locked">
-<div class="splash" id="splash" aria-hidden="true"><p class="sp-word"><i class="sp-l">D</i><svg id="spS" viewBox="16 16 68 69"><path class="sp-plan" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><path class="sp-route" id="spR" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><circle class="sp-dep" cx="66" cy="26" r="7"/><g class="sp-dest"><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></g><circle class="sp-car" id="spC" cx="73" cy="30" r="4.2"/></svg><i class="sp-l">micile</i></p><p class="sp-pied">version 1.18.0<br>by Zank Solutions</p></div>
+<div class="splash" id="splash" aria-hidden="true"><p class="sp-word"><i class="sp-l">D</i><svg id="spS" viewBox="16 16 68 69"><path class="sp-plan" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><path class="sp-route" id="spR" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><circle class="sp-dep" cx="66" cy="26" r="7"/><g class="sp-dest"><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></g><circle class="sp-car" id="spC" cx="73" cy="30" r="4.2"/></svg><i class="sp-l">micile</i></p><p class="sp-pied">version 1.18.1<br>by Zank Solutions</p></div>
 <script>(function(){var place,s=document.getElementById('splash'),g=document.getElementById('spS'),r=document.getElementById('spR'),c=document.getElementById('spC'),L=r.getTotalLength(),t0=0,D=1100,place=function(){if(s.classList.contains('mot'))return;g.style.transition='none';g.style.transform='none';var b=g.getBoundingClientRect(),w=s.getBoundingClientRect(),z=Math.min(3.99,w.width*.418/b.width);g.style.transform='translate('+(w.left+w.width/2-b.left-b.width/2)+'px,'+(w.top+w.height*.46-b.top-b.height/2)+'px) scale('+z+')';g.getBoundingClientRect();g.style.transition=''};place();if(document.fonts)document.fonts.ready.then(place);var fin=function(){s.classList.add('out');setTimeout(function(){s.remove()},420)},pose=function(){s.classList.add('fait');setTimeout(function(){s.classList.add('mot')},380);setTimeout(fin,1900)};if(matchMedia('(prefers-reduced-motion: reduce)').matches){s.classList.add('fait','mot','net');return setTimeout(fin,700)}r.style.strokeDasharray=L;r.style.strokeDashoffset=-L;function f(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,p=r.getPointAtLength(L*(1-e));r.style.strokeDashoffset=-L*(1-e);c.setAttribute('cx',p.x);c.setAttribute('cy',p.y);if(k<1)requestAnimationFrame(f);else pose()}setTimeout(function(){requestAnimationFrame(f)},250)})()</script>
 <div class="auth" id="auth" hidden>
   <div class="auth-in">
@@ -798,7 +798,7 @@ dialog.mapd.nuit{background:#131a24}
 
     <div class="danger"><button class="link" type="button" id="syDelAcc">Supprimer mon compte</button></div>
     <p class="hint" style="text-align:center">Version bêta : import d'une liste, carte et guidage intégré en test. La version habituelle reste disponible <a href="../tournee/" style="color:inherit">à son adresse</a>.</p>
-    <p class="ver"><span class="logo xs" aria-hidden="true"><i class="ld">D</i><svg viewBox="16 16 68 69"><path d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="66" cy="26" r="7" fill="#f4f4f2" stroke="currentColor" stroke-width="4.5"/><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></svg>micile</span>Domicile bêta · version 1.18.0</p>
+    <p class="ver"><span class="logo xs" aria-hidden="true"><i class="ld">D</i><svg viewBox="16 16 68 69"><path d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="66" cy="26" r="7" fill="#f4f4f2" stroke="currentColor" stroke-width="4.5"/><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></svg>micile</span>Domicile bêta · version 1.18.1</p>
   </section>
 
   <dialog class="sheet" id="goSheet" aria-labelledby="goT">
@@ -1141,7 +1141,7 @@ dialog.mapd.nuit{background:#131a24}
             (fut&&!p.done?'':'<button class="pill soft" type="button" data-act="done">'+(p.done?'Remettre':'Fait')+'</button>')+
             (p.done?'':'<button class="pill go" type="button" data-act="go">'+ICON.go+'Y aller</button>')+
           '</div>'+
-          (tel&&!p.done&&!fut?'<div class="acts sub"><a class="pill soft" href="tel:'+tel+'">'+ICON.tel+'Appeler</a><a class="pill soft" href="sms:'+tel+'?&body='+encodeURIComponent('Bonjour, le docteur arrive chez vous dans environ '+mins+' minutes.')+'">'+ICON.sms+'Prévenir par SMS</a></div>':'')+
+          (tel&&!p.done&&!fut?'<div class="acts sub"><a class="pill soft" href="tel:'+tel+'">'+ICON.tel+'Appeler</a><a class="pill soft" data-smsid="'+esc(p.id)+'" href="sms:'+tel+'?&body='+encodeURIComponent('Bonjour, le docteur arrive chez vous dans environ '+mins+' minutes.')+'">'+ICON.sms+'Prévenir par SMS</a></div>':'')+
           '<button class="del ico" type="button" data-act="del" aria-label="Retirer '+esc(p.name)+' de la tournée">'+ICON.del+'</button></li>'+(p===todo[todo.length-1]?backLi:'');
       }).join('');
     }
@@ -2543,6 +2543,24 @@ dialog.mapd.nuit{background:#131a24}
   /* téléphone couché : les panneaux sont à gauche, la carte se cale sur le reste */
   function navPays(){return innerWidth>innerHeight&&innerHeight<=540}
   /* SMS prêt à envoyer : le délai suit le temps de trajet restant */
+  /* SMS de la fiche patient : le délai est recalculé au moment du clic, depuis la position actuelle
+     (guidage en cours vers ce patient, sinon trajet par la route depuis ici), au lieu du trajet prévu depuis l'arrêt précédent */
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[data-smsid]');if(!a)return;
+    var p=ordered().filter(function(x){return x.id===a.dataset.smsid})[0];if(!p||p.lat==null)return;
+    e.preventDefault();
+    var base=a.getAttribute('href').split('?')[0],lab=a.innerHTML;
+    var go=function(sec){var m=sec!=null?Math.max(5,Math.round(sec/300)*5):(p.dur!=null?Math.max(5,Math.round(p.dur/300)*5):15);a.innerHTML=lab;
+      location.href=base+'?&body='+encodeURIComponent('Bonjour, le docteur arrive chez vous dans environ '+m+' minutes.')};
+    if(nav&&!nav.done&&nav.dest&&nav.dest.id===p.id&&nav.tl!=null)return go(nav.tl);
+    if(!navigator.geolocation||navigator.onLine===false)return go(null);
+    a.textContent='Calcul…';
+    var fini=false,t=setTimeout(function(){if(!fini){fini=true;go(null)}},8000);
+    navigator.geolocation.getCurrentPosition(function(g){
+      fetch(ROUTE+g.coords.longitude.toFixed(6)+','+g.coords.latitude.toFixed(6)+';'+(+p.lon).toFixed(6)+','+(+p.lat).toFixed(6)+'?overview=false').then(function(r){return r.ok?r.json():null})
+        .then(function(j){if(fini)return;fini=true;clearTimeout(t);go(j&&j.code==='Ok'&&j.routes&&j.routes[0]?j.routes[0].duration:null)},function(){if(!fini){fini=true;clearTimeout(t);go(null)}});
+    },function(){if(!fini){fini=true;clearTimeout(t);go(null)}},{enableHighAccuracy:false,maximumAge:60000,timeout:6000});
+  });
   function navSms(t){if(nav&&nav.tel)$('navSms').href='sms:'+nav.tel+'?&body='+encodeURIComponent(t)}
   /* nom affiché pendant le guidage : complet, initiales ou masqué */
   function navNom(p){
@@ -2836,7 +2854,7 @@ dialog.mapd.nuit{background:#131a24}
     n.dn=dn;if(n.mk!==k)navMan(k);
     $('navRue').innerHTML=cur.s.name?'<span>'+esc(cur.s.name)+'</span>':'';$('navRue').hidden=!cur.s.name;
     if(sv&&nx.s.distance<300&&!/^exit/.test(sv.s.maneuver.type)){$('navNx').innerHTML='<span>Puis</span>'+navIc(sv.s)+'<span>'+esc(sv.txt)+'</span>';$('navNx').hidden=false}
-    navSms('Bonjour, le docteur arrive chez vous dans environ '+Math.max(5,Math.round(tl/300)*5)+' minutes.');
+    n.tl=tl;navSms('Bonjour, le docteur arrive chez vous dans environ '+Math.max(5,Math.round(tl/300)*5)+' minutes.');
     $('navEta').textContent=mn(tl);$('navSub').textContent=km(rest)+' · arrivée '+hm(Date.now()+tl*1000);
     var vt=p.spd!=null&&p.spd>=0?p.spd:13,pres=Math.max(45,Math.min(130,vt*6));
     if(!n.ann[k])n.ann[k]=navAnn(k,vt);var A=n.ann[k];
