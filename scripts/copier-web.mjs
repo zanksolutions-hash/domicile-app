@@ -23,7 +23,9 @@ const remplace = (av, ap, nom) => {
 remplace("'serviceWorker' in navigator&&location.protocol==='https:'", "'serviceWorker' in navigator&&location.protocol==='https:'&&!window.Capacitor", 'service worker');
 // 2. Connexion Google masquée : Google refuse les vues web intégrées (à brancher plus tard en natif).
 h = h.replace(/var GCID='[^']*';/, "var GCID='';");
-// 3. Titre de l'appli
+// 3. Pas de réglage « plein écran » : l'appli l'est déjà, et le plein écran web d'iOS masque la carte de guidage.
+remplace('<label class="sw">Plein écran au lancement <input type="checkbox" data-g="plein"></label>', '', 'plein écran');
+// 4. Titre de l'appli
 remplace('<title>Domicile bêta</title>', '<title>Domicile</title>', 'titre');
 
 writeFileSync(join(www, 'index.html'), h);
