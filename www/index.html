@@ -504,7 +504,7 @@ dialog.mapd.nuit{background:#131a24}
 </style>
 </head>
 <body class="locked">
-<div class="splash" id="splash" aria-hidden="true"><p class="sp-word"><i class="sp-l">D</i><svg id="spS" viewBox="16 16 68 69"><path class="sp-plan" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><path class="sp-route" id="spR" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><circle class="sp-dep" cx="66" cy="26" r="7"/><g class="sp-dest"><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></g><circle class="sp-car" id="spC" cx="73" cy="30" r="4.2"/></svg><i class="sp-l">micile</i></p><p class="sp-pied">version 1.21.0<br>by Zank Solutions</p></div>
+<div class="splash" id="splash" aria-hidden="true"><p class="sp-word"><i class="sp-l">D</i><svg id="spS" viewBox="16 16 68 69"><path class="sp-plan" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><path class="sp-route" id="spR" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><circle class="sp-dep" cx="66" cy="26" r="7"/><g class="sp-dest"><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></g><circle class="sp-car" id="spC" cx="73" cy="30" r="4.2"/></svg><i class="sp-l">micile</i></p><p class="sp-pied">version 1.22.0<br>by Zank Solutions</p></div>
 <script>(function(){var place,s=document.getElementById('splash'),g=document.getElementById('spS'),r=document.getElementById('spR'),c=document.getElementById('spC'),L=r.getTotalLength(),t0=0,D=1100,place=function(){if(s.classList.contains('mot'))return;g.style.transition='none';g.style.transform='none';var b=g.getBoundingClientRect(),w=s.getBoundingClientRect(),z=Math.min(3.99,w.width*.418/b.width);g.style.transform='translate('+(w.left+w.width/2-b.left-b.width/2)+'px,'+(w.top+w.height*.46-b.top-b.height/2)+'px) scale('+z+')';g.getBoundingClientRect();g.style.transition=''};place();if(document.fonts)document.fonts.ready.then(place);var fin=function(){s.classList.add('out');setTimeout(function(){s.remove()},420)},pose=function(){s.classList.add('fait');setTimeout(function(){s.classList.add('mot')},380);setTimeout(fin,1900)};if(matchMedia('(prefers-reduced-motion: reduce)').matches){s.classList.add('fait','mot','net');return setTimeout(fin,700)}r.style.strokeDasharray=L;r.style.strokeDashoffset=-L;function f(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,p=r.getPointAtLength(L*(1-e));r.style.strokeDashoffset=-L*(1-e);c.setAttribute('cx',p.x);c.setAttribute('cy',p.y);if(k<1)requestAnimationFrame(f);else pose()}setTimeout(function(){requestAnimationFrame(f)},250)})()</script>
 <div class="auth" id="auth" hidden>
   <div class="auth-in">
@@ -688,6 +688,18 @@ dialog.mapd.nuit{background:#131a24}
     <div class="panel pad" id="syP">
       <p class="acc" style="margin-top:8px"><b id="accName"></b><span id="accMail"></span></p>
       <p class="hint" id="accAbo" style="margin:0 0 10px"></p>
+      <p class="gl" id="pGL">Je suis</p>
+      <div class="seg" id="pGenre" role="group" aria-labelledby="pGL"><button type="button" data-v="femme">Femme</button><button type="button" data-v="homme">Homme</button><button type="button" data-v="autre">Autre</button></div>
+      <label class="f" for="pSpec">Profession</label>
+      <select id="pSpec">
+        <option value="generaliste">Médecin généraliste</option>
+        <option value="specialiste">Médecin spécialiste</option>
+        <option value="infirmier">Infirmier ou infirmière</option>
+        <option value="kine">Kinésithérapeute</option>
+        <option value="sage-femme">Sage-femme</option>
+        <option value="autre">Autre soignant</option>
+      </select>
+      <p class="hint" id="pMsg" role="status">Utilisée dans les SMS aux patients : « Bonjour, l'infirmière arrive… »</p>
       <p class="hint" id="syMsg" role="status"></p>
       <button class="pill soft wide" type="button" id="syNow">Synchroniser maintenant</button>
       <button class="pill soft wide" type="button" id="pwBtn">Changer le mot de passe</button>
@@ -732,8 +744,6 @@ dialog.mapd.nuit{background:#131a24}
         <div class="seg" data-g="vue" role="group" aria-labelledby="gL3"><button type="button" data-v="relief">Inclinée</button><button type="button" data-v="proche">Inclinée proche</button><button type="button" data-v="plat">À plat</button></div>
         <label class="sw">Bâtiments en 3D <input type="checkbox" data-g="bat"></label>
         <label class="sw">Nord toujours en haut <input type="checkbox" data-g="nord"></label>
-        <a class="pill soft wide" href="plans.html" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:16px">Essayer la carte Apple Plans</a>
-        <p class="hint">Page d'essai à part, vue de dessus uniquement. Elle demande une clé de carte Apple.</p>
       </div>
 
       <h2 class="sg">Guidage · voix</h2>
@@ -804,7 +814,7 @@ dialog.mapd.nuit{background:#131a24}
 
     <div class="danger"><button class="link" type="button" id="syDelAcc">Supprimer mon compte</button></div>
     <p class="hint" style="text-align:center">Version bêta : import d'une liste, carte et guidage intégré en test. La version habituelle reste disponible <a href="../tournee/" style="color:inherit">à son adresse</a>.</p>
-    <p class="ver"><span class="logo xs" aria-hidden="true"><i class="ld">D</i><svg viewBox="16 16 68 69"><path d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="66" cy="26" r="7" fill="#f4f4f2" stroke="currentColor" stroke-width="4.5"/><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></svg>micile</span>Domicile bêta · version 1.21.0</p>
+    <p class="ver"><span class="logo xs" aria-hidden="true"><i class="ld">D</i><svg viewBox="16 16 68 69"><path d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="66" cy="26" r="7" fill="#f4f4f2" stroke="currentColor" stroke-width="4.5"/><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></svg>micile</span>Domicile bêta · version 1.22.0</p>
   </section>
 
   <dialog class="sheet" id="goSheet" aria-labelledby="goT">
@@ -1956,8 +1966,22 @@ dialog.mapd.nuit{background:#131a24}
     var m=Y&&Y.moi;if(!m)return;
     renderAcces();
     $('accName').textContent=[m.prenom,m.nom].join(' ');$('accMail').textContent=m.email;
+    profAff();
     var h=document.querySelector('[data-view=tour] .hello b');if(h)h.textContent=nomAffiche(m)||'Docteur';
   }
+  /* profession et genre, modifiables dans Compte ; enregistrés sur le serveur (PUT /profil) */
+  function profAff(){var m=Y&&Y.moi||{};$('pSpec').value=m.specialite||'autre';
+    $('pGenre').querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.v===m.genre)});
+    $('pMsg').textContent='Dans les SMS aux patients : « Bonjour, '+qui()+' arrive… »'}
+  function profEnr(ch){
+    var m=Y&&Y.moi;if(!m)return;var av={genre:m.genre,specialite:m.specialite};
+    for(var k in ch)m[k]=ch[k];profAff();ysave();
+    api('/profil',{method:'PUT',body:JSON.stringify({prenom:m.prenom,nom:m.nom,genre:m.genre,specialite:m.specialite,inami:m.inami,tel:m.tel,adresse:m.adresse})}).then(ok)
+      .then(function(){$('pMsg').textContent='Enregistré. Dans les SMS : « Bonjour, '+qui()+' arrive… »';try{render()}catch(e){}})
+      .catch(function(e){for(var k in av)m[k]=av[k];profAff();ysave();$('pMsg').textContent=e&&e.erreur||'Pas enregistré. Réessayez dans un instant.'});
+  }
+  $('pGenre').addEventListener('click',function(e){var b=e.target.closest('button');if(b&&Y&&Y.moi&&b.dataset.v!==Y.moi.genre)profEnr({genre:b.dataset.v})});
+  $('pSpec').addEventListener('change',function(){profEnr({specialite:this.value})});
   document.querySelectorAll('#auth [data-go]').forEach(function(b){b.addEventListener('click',function(){if(gc)gOff();show(b.dataset.go)})});
   $('sGenre').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;this.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b)})});
   $('sInami').addEventListener('input',function(){
@@ -2372,27 +2396,37 @@ dialog.mapd.nuit{background:#131a24}
   function mkGarde(){try{var t=localStorage.getItem(MKJ);if(t&&mkExp(t)-Date.now()>12e4)return t}catch(e){}return null}
   function mkJeton(neuf){var t=!neuf&&mkGarde();if(t)return Promise.resolve(t);
     return api('/mapkit').then(ok).then(function(j){if(!j.jeton)throw new Error('jeton');try{localStorage.setItem(MKJ,j.jeton)}catch(e){}return j.jeton})}
-  /* jeton et script Apple partent en même temps ; au-delà de 8 s on bascule sur MapLibre */
-  var mkS=null;
+  /* MapKit est téléchargé et initialisé une seule fois pour toute la vie de l'appli : un nouvel essai attend
+     le même chargement au lieu de recharger le script (MapKit ne supporte pas une seconde initialisation). */
+  var mkS=null,mkP=null,mkErr='',mkN=0;
   function mkScript(){return mkS||(mkS=new Promise(function(res,rej){
-    var s=document.createElement('script');s.src=MKJS;s.crossOrigin='anonymous';s.async=true;s.dataset.libraries=MKLIB.join(',');
-    s.onload=res;s.onerror=function(){s.remove();mkS=null;rej(new Error('mapkit'))};document.head.appendChild(s);
+    var s=document.createElement('script');s.src=MKJS;s.crossOrigin='anonymous';s.async=true;
+    s.onload=res;s.onerror=function(){s.remove();mkS=null;mkErr='script';rej(new Error('script'))};document.head.appendChild(s);
   }))}
+  function mkPret(){
+    if(mkP)return mkP;
+    mkP=mkScript().then(function(){return new Promise(function(res,rej){
+      if(!window.mapkit)return rej(new Error('script'));
+      try{
+        mapkit.addEventListener('error',function(ev){mkErr=ev&&ev.status||'erreur'});
+        mapkit.init({language:'fr',authorizationCallback:function(done){
+          mkJeton(mkN++>0).then(function(t){mkErr='';done(t)},function(e){mkErr=e&&e._s?'jeton '+e._s:'jeton'})}});
+      }catch(e){return rej(e)}
+      mapkit.load(MKLIB).then(function(){if(!window.maplibregl||!window.maplibregl.apple)window.maplibregl=mkAdapt();APPLE=true;res()},
+        function(e){mkErr='modules';rej(e)});
+    })});
+    mkP.catch(function(){if(!window.mapkit)mkP=null});  /* script absent (réseau) : on pourra réessayer de zéro */
+    return mkP;
+  }
   function mkCharger(){
     if(!Y||!Y.session)return Promise.reject(new Error('hors connexion'));
-    var fini=false;
-    var go=Promise.all([mkJeton(),mkScript()]).then(function(r){return new Promise(function(res,rej){
-      var premier=r[0];
-      try{mapkit.init({language:'fr',authorizationCallback:function(done){if(premier){var x=premier;premier=null;done(x)}else mkJeton(true).then(done,function(){})}})}catch(e){return rej(e)}
-      mapkit.load(MKLIB).then(function(){if(fini)return;fini=true;window.maplibregl=mkAdapt();APPLE=true;res()},rej);
-    })});
-    return Promise.race([go,new Promise(function(_,rej){setTimeout(function(){if(!fini){fini=true;rej(new Error('lent'))}},20000)})]);
+    /* on n'abandonne pas le chargement : au bout de 25 s on prévient, et le prochain essai reprend là où il en est */
+    return Promise.race([mkPret(),new Promise(function(_,rej){setTimeout(function(){rej(new Error('lent'))},25000)})]);
   }
-  /* préchargement discret peu après l'ouverture de l'appli, pour que la carte soit prête quand on l'ouvre */
-  mkScript().catch(function(){mkS=null});  /* le script Apple se télécharge dès l'ouverture, même avant la connexion */
+  /* le script Apple se télécharge dès l'ouverture, même avant la connexion ; l'initialisation suit dès qu'on est connecté */
+  mkScript().catch(function(){});
   var mapPre=false;
-  function mapPrecharger(){if(mapPre||!Y||!Y.session||navigator.onLine===false)return;mapPre=true;
-    mapReady().catch(function(){mapPre=false})}
+  function mapPrecharger(){if(mapPre||!Y||!Y.session||navigator.onLine===false)return;mapPre=true;mkPret().catch(function(){})}
   function mkAdapt(){
     var K=mapkit,C=function(c){return new K.Coordinate(+c[1],+c[0])},CH=K.Map.ColorSchemes;
     function P(p){p=p||{};return new K.Padding(p.top||0,p.right||0,p.bottom||0,p.left||0)}
@@ -2475,8 +2509,10 @@ dialog.mapd.nuit{background:#131a24}
     return{Map:Carte,Marker:Marker,LngLatBounds:Bounds,GeolocateControl:Geo,apple:true};
   }
   function mapLib(){
-    return mlP||(mlP=mkCharger().catch(function(e){mlP=null;mkS=null;
-      throw new Error(navigator.onLine===false?'La carte a besoin d’une connexion internet.':e&&e.message==='hors connexion'?'Connectez-vous pour afficher la carte.':'La carte Apple ne s’est pas chargée. Réessayez dans un instant.')}));
+    return mlP||(mlP=mkCharger().catch(function(e){mlP=null;
+      var r=mkErr||e&&e.message||'';
+      throw new Error(navigator.onLine===false?'La carte a besoin d’une connexion internet.':e&&e.message==='hors connexion'?'Connectez-vous pour afficher la carte.':
+        'La carte Apple ne s’est pas chargée'+(r?' ('+r+')':'')+'.')}));
   }
   var VIDE={type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[]}};
   function mapLine(c,real){
@@ -2589,10 +2625,13 @@ dialog.mapd.nuit{background:#131a24}
     $('mapI').hidden=true;m.textContent='Chargement de la carte…';m.hidden=false;
     return d;
   }
+  /* attend la carte en réessayant toutes les 4 s tant que l'écran est ouvert (réseau lent, tunnel…) */
+  function mapAttendre(vivant,m){return new Promise(function(res){(function go(){mapReady().then(res,function(e){
+    if(!vivant())return;m.hidden=false;m.textContent=(e&&e.message||'Carte indisponible pour le moment.')+' Nouvel essai…';setTimeout(function(){if(vivant())go()},4000)})})()})}
   function mapOpen(){
     if(nav)navStop();
     var d=mapShow(),m=$('mapMsg');stat('carte');
-    mapReady().then(function(){m.hidden=true;if(d.open&&!nav){map.resize();mapDraw()}},function(e){m.textContent=e&&e.message||'Carte indisponible pour le moment.'});
+    mapAttendre(function(){return d.open&&!nav},m).then(function(){m.hidden=true;if(d.open&&!nav){map.resize();mapDraw()}});
   }
   $('mapBtn').addEventListener('click',mapOpen);
   $('mapX').addEventListener('click',function(){$('mapD').close()});
@@ -2957,7 +2996,7 @@ dialog.mapd.nuit{background:#131a24}
     if(n.tel){$('navTel').href='tel:'+n.tel;navSms('Bonjour, '+qui()+' arrive chez vous dans environ '+(pt.dur!=null?Math.max(5,Math.round(pt.dur/300)*5):15)+' minutes.')}
     dire('Guidage lancé');
     try{var R=document.documentElement;if(G.plein&&!window.Capacitor&&R.requestFullscreen&&!document.fullscreenElement)R.requestFullscreen({navigationUI:'hide'}).catch(function(){})}catch(e){}
-    mapReady().then(function(){
+    mapAttendre(function(){return nav===n},m).then(function(){
       if(nav!==n)return;
       m.hidden=true;map.resize();
       var at=d.querySelector('.maplibregl-ctrl-attrib');if(at)at.classList.remove('maplibregl-compact-show');mks.forEach(function(x){x.remove()});mks=[];mapSeq++;mapLine([],false);
@@ -2978,7 +3017,7 @@ dialog.mapd.nuit{background:#131a24}
         navTop(e.code===1?'Position refusée':'Position introuvable',e.code===1?'Autorisez la position pour ce site dans les réglages du navigateur.':'Vérifiez que le GPS est activé.','');
       },{enableHighAccuracy:true,maximumAge:1000,timeout:20000});
       navWake();
-    },function(e){m.textContent=e&&e.message||'Carte indisponible pour le moment.'});
+    });
   }
   $('navStop').addEventListener('click',function(){$('mapD').close();if(nav)navStop()});
   $('navRe').addEventListener('click',function(){if(!nav)return;nav.follow=true;this.hidden=true;navFix(nav.last)});
