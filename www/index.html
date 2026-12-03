@@ -316,7 +316,14 @@ body.expire .pill.go,body.expire #goBtn,body.expire #calc{display:none}
 .liko input{margin-top:6px}
 .liko .acts{display:flex;gap:8px;margin-top:8px}
 .sheet.li{text-align:left}
-dialog.mapd{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#f2efe9;color:var(--ink);font-family:inherit}
+dialoghtml.cn,html.cn body{background:transparent!important}
+html.cn body{visibility:hidden}
+html.cn #mapD{visibility:visible;background:transparent}
+html.cn #mapD::backdrop{background:transparent}
+html.cn #map{display:none}
+html.cn .mapd .navtop,html.cn .mapd .navbar,html.cn .mapd .navsp,html.cn .mapd .navside button:not(#navRe),html.cn .mapd .navcom a:last-child{background:rgba(250,251,250,.9)}
+html.cn .mapd.nuit .navtop,html.cn .mapd.nuit .navbar,html.cn .mapd.nuit .navsp,html.cn .mapd.nuit .navside button:not(#navRe),html.cn .mapd.nuit .navcom a:last-child{background:rgba(24,28,35,.9)}
+.mapd{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#f2efe9;color:var(--ink);font-family:inherit}
 dialog.mapd:not([open]){display:none}
 #map{position:absolute;inset:0}
 .mapx{position:absolute;top:calc(12px + env(safe-area-inset-top));left:12px;z-index:3;min-height:42px;box-shadow:0 2px 10px rgba(0,0,0,.14)}
@@ -504,7 +511,7 @@ dialog.mapd.nuit{background:#131a24}
 </style>
 </head>
 <body class="locked">
-<div class="splash" id="splash" aria-hidden="true"><p class="sp-word"><i class="sp-l">D</i><svg id="spS" viewBox="16 16 68 69"><path class="sp-plan" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><path class="sp-route" id="spR" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><circle class="sp-dep" cx="66" cy="26" r="7"/><g class="sp-dest"><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></g><circle class="sp-car" id="spC" cx="73" cy="30" r="4.2"/></svg><i class="sp-l">micile</i></p><p class="sp-pied">version 1.22.1<br>by Zank Solutions</p></div>
+<div class="splash" id="splash" aria-hidden="true"><p class="sp-word"><i class="sp-l">D</i><svg id="spS" viewBox="16 16 68 69"><path class="sp-plan" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><path class="sp-route" id="spR" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><circle class="sp-dep" cx="66" cy="26" r="7"/><g class="sp-dest"><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></g><circle class="sp-car" id="spC" cx="73" cy="30" r="4.2"/></svg><i class="sp-l">micile</i></p><p class="sp-pied">version 1.23.0<br>by Zank Solutions</p></div>
 <script>(function(){var place,s=document.getElementById('splash'),g=document.getElementById('spS'),r=document.getElementById('spR'),c=document.getElementById('spC'),L=r.getTotalLength(),t0=0,D=1100,place=function(){if(s.classList.contains('mot'))return;g.style.transition='none';g.style.transform='none';var b=g.getBoundingClientRect(),w=s.getBoundingClientRect(),z=Math.min(3.99,w.width*.418/b.width);g.style.transform='translate('+(w.left+w.width/2-b.left-b.width/2)+'px,'+(w.top+w.height*.46-b.top-b.height/2)+'px) scale('+z+')';g.getBoundingClientRect();g.style.transition=''};place();if(document.fonts)document.fonts.ready.then(place);var fin=function(){s.classList.add('out');setTimeout(function(){s.remove()},420)},pose=function(){s.classList.add('fait');setTimeout(function(){s.classList.add('mot')},380);setTimeout(fin,1900)};if(matchMedia('(prefers-reduced-motion: reduce)').matches){s.classList.add('fait','mot','net');return setTimeout(fin,700)}r.style.strokeDasharray=L;r.style.strokeDashoffset=-L;function f(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,p=r.getPointAtLength(L*(1-e));r.style.strokeDashoffset=-L*(1-e);c.setAttribute('cx',p.x);c.setAttribute('cy',p.y);if(k<1)requestAnimationFrame(f);else pose()}setTimeout(function(){requestAnimationFrame(f)},250)})()</script>
 <div class="auth" id="auth" hidden>
   <div class="auth-in">
@@ -814,7 +821,7 @@ dialog.mapd.nuit{background:#131a24}
 
     <div class="danger"><button class="link" type="button" id="syDelAcc">Supprimer mon compte</button></div>
     <p class="hint" style="text-align:center">Version bêta : import d'une liste, carte et guidage intégré en test. La version habituelle reste disponible <a href="../tournee/" style="color:inherit">à son adresse</a>.</p>
-    <p class="ver"><span class="logo xs" aria-hidden="true"><i class="ld">D</i><svg viewBox="16 16 68 69"><path d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="66" cy="26" r="7" fill="#f4f4f2" stroke="currentColor" stroke-width="4.5"/><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></svg>micile</span>Domicile bêta · version 1.22.1</p>
+    <p class="ver"><span class="logo xs" aria-hidden="true"><i class="ld">D</i><svg viewBox="16 16 68 69"><path d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="66" cy="26" r="7" fill="#f4f4f2" stroke="currentColor" stroke-width="4.5"/><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></svg>micile</span>Domicile bêta · version 1.23.0</p>
   </section>
 
   <dialog class="sheet" id="goSheet" aria-labelledby="goT">
@@ -2430,10 +2437,122 @@ dialog.mapd.nuit{background:#131a24}
     /* on n'abandonne pas le chargement : au bout de 25 s on prévient, et le prochain essai reprend là où il en est */
     return Promise.race([mkPret(),new Promise(function(_,rej){setTimeout(function(){rej(new Error('lent'))},25000)})]);
   }
+  /* appli iPhone : la vraie carte Apple (MapKit natif) est posée sous la page, avec la vue inclinée en 3D.
+     Rien à télécharger ni de jeton : le module CarteNative remplace MapKit JS. */
+  var NV=null;
+  function nvPlug(){
+    if(NV!==null)return NV;NV=false;
+    try{var C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform()&&C.getPlatform()==='ios'&&C.registerPlugin&&(!C.isPluginAvailable||C.isPluginAvailable('CarteNative')))NV=C.registerPlugin('CarteNative')}catch(e){NV=false}
+    return NV;
+  }
   /* le script Apple se télécharge dès l'ouverture, même avant la connexion ; l'initialisation suit dès qu'on est connecté */
-  mkScript().catch(function(){});
+  if(!nvPlug())mkScript().catch(function(){});
   var mapPre=false;
-  function mapPrecharger(){if(mapPre||!Y||!Y.session||navigator.onLine===false)return;mapPre=true;mkPret().catch(function(){})}
+  function mapPrecharger(){if(nvPlug()||mapPre||!Y||!Y.session||navigator.onLine===false)return;mapPre=true;mkPret().catch(function(){})}
+  /* adaptateur de la carte native : même interface que celui de MapKit JS (imitation de MapLibre) */
+  function nvAdapt(N){
+    var seq=0,rien=function(){},cur=null;
+    function P(p){p=p||{};return{top:+p.top||0,right:+p.right||0,bottom:+p.bottom||0,left:+p.left||0}}
+    function Bounds(){this.c=[]}
+    Bounds.prototype.extend=function(c){this.c.push([+c[0],+c[1]]);return this};
+    function genre(el){
+      var c=' '+(el.className||'')+' ',u=/ urg /.test(c);
+      if(/ mkpin /.test(c))return'pin';if(/ mkme /.test(c))return'fleche';if(/ mkah /.test(c))return'pointe';
+      if(/ home /.test(c))return'maison';if(/ me /.test(c))return'depart';if(/ done /.test(c))return'fait';
+      if(/ next /.test(c))return u?'suivant-urgent':'suivant';return u?'urgent':'num';
+    }
+    function Marker(o){o=o||{};this.el=o.element||document.createElement('span');this.id='r'+(++seq);this.c=[0,0];this.rot=0;this.on=false;this.t=0}
+    Marker.prototype.envoi=function(o){o.id=this.id;N.repere(o).catch(rien)};
+    Marker.prototype.setLngLat=function(c){
+      var me=this;this.c=[+c[0],+c[1]];
+      /* le repère qui glisse est envoyé au plus 30 fois par seconde */
+      if(this.on&&!this.t)this.t=setTimeout(function(){me.t=0;if(me.on)me.envoi({coord:me.c})},33);
+      return this;
+    };
+    Marker.prototype.setRotation=function(d){this.rot=+d||0;if(this.on)this.envoi({rotation:this.rot});return this};
+    Marker.prototype.getElement=function(){return this.el};
+    Marker.prototype.addTo=function(mp){
+      var me=this,el=this.el,vu=function(){return el.style.visibility!=='hidden'};
+      this.on=true;this.mp=mp;mp.mk[this.id]=this;this.vu=vu();
+      this.envoi({coord:this.c,genre:genre(el),texte:(el.textContent||'').trim(),rotation:this.rot,visible:this.vu,cliquable:el.tagName==='BUTTON'});
+      this.mo=new MutationObserver(function(){var v=vu();if(v!==me.vu){me.vu=v;me.envoi({visible:v})}});
+      this.mo.observe(el,{attributes:true,attributeFilter:['style']});
+      return this;
+    };
+    Marker.prototype.remove=function(){
+      if(this.on){this.on=false;clearTimeout(this.t);this.t=0;if(this.mo)this.mo.disconnect();delete this.mp.mk[this.id];N.retirer({ids:[this.id]}).catch(rien)}
+      return this;
+    };
+    /* la carte n'est visible que lorsque l'écran de la carte est ouvert ; la page devient alors transparente
+       et seuls les panneaux posés dessus gardent les touchers */
+    var D=$('mapD'),zj='',zt=0,zi=0;
+    function zones(){
+      zt=0;if(!D.open)return;var r=[];
+      Array.prototype.forEach.call(D.children,function(e){
+        if(e.id==='map'||e.hidden)return;var s=getComputedStyle(e);if(s.display==='none'||s.visibility==='hidden')return;
+        var b=e.getBoundingClientRect();if(b.width>0&&b.height>0)r.push([Math.round(b.left),Math.round(b.top),Math.round(b.width),Math.round(b.height)]);
+      });
+      var j=JSON.stringify(r);if(j!==zj){zj=j;N.zones({rects:r}).catch(rien)}
+    }
+    function zonesBientot(){if(!zt)zt=requestAnimationFrame(zones)}
+    function etat(){
+      var o=!!D.open;document.documentElement.classList.toggle('cn',o);
+      N.afficher({visible:o}).catch(rien);
+      clearInterval(zi);zj='';if(o){zonesBientot();zi=setInterval(zones,700)}
+    }
+    new MutationObserver(function(l){if(l.some(function(m){return m.target===D&&m.attributeName==='open'}))etat();zonesBientot()})
+      .observe(D,{attributes:true,childList:true,subtree:true,characterData:true});
+    addEventListener('resize',zonesBientot);
+    function Carte(o){
+      var me=this;cur=this;this.mk={};this.src={};this.ev={};this.une={};this.pad=P();this.lay={};
+      N.addListener('geste',function(){if(cur===me)me.fire('dragstart')});
+      N.addListener('repere',function(d){var m=cur===me&&me.mk[d&&d.id];if(m)m.el.click()});
+      N.effacer().catch(rien);
+      N.style({sombre:/dark/.test(o.style||''),poi:true}).catch(rien);
+      if(o.center)this.jumpTo({center:o.center,zoom:o.zoom||9});
+      if(D.open)etat();
+    }
+    Carte.prototype.fire=function(t){(this.ev[t]||[]).forEach(function(f){f()});var u=this.une[t]||[];this.une[t]=[];u.forEach(function(f){f()})};
+    Carte.prototype.on=function(t,f){if(t==='load'){setTimeout(f,0);return this}(this.ev[t]=this.ev[t]||[]).push(f);return this};
+    Carte.prototype.once=function(t,f){(this.une[t]=this.une[t]||[]).push(f);return this};
+    Carte.prototype.setStyle=function(s){var me=this;N.style({sombre:/dark/.test(s||'')}).catch(rien);setTimeout(function(){me.fire('style.load')},0)};
+    /* une seule « couche » factice : les points d'intérêt, masqués pendant le guidage */
+    Carte.prototype.getStyle=function(){return{layers:[{id:'poi','source-layer':'poi'}]}};
+    Carte.prototype.setLayoutProperty=function(id,k,v){if(id==='poi'&&k==='visibility')N.style({poi:v==='visible'}).catch(rien);return this};
+    ['addControl','setSky','stop','resize'].forEach(function(n){Carte.prototype[n]=function(){return this}});
+    Carte.prototype.getPaintProperty=function(){return 1};
+    Carte.prototype.addSource=function(id,o){
+      var mp=this;this.src[id]={data:o.data,lay:[],setData:function(g){this.data=g;this.lay.forEach(function(l){mp.trace(l)})}};
+    };
+    Carte.prototype.getSource=function(id){return this.src[id]};
+    Carte.prototype.trace=function(l,plus){
+      var d=this.src[l.src].data,c=(d&&d.geometry&&d.geometry.coordinates)||[],o=plus||{};
+      o.id=l.id;o.points=c.length>1?c.map(function(x){return[+x[0],+x[1]]}):[];N.ligne(o).catch(rien);
+    };
+    Carte.prototype.addLayer=function(o){
+      var pa=o.paint||{},w=pa['line-width'],l={id:o.id,src:o.source};
+      this.src[o.source].lay.push(l);this.lay[o.id]=l;
+      this.trace(l,{couleur:pa['line-color']||'#2f6fed',largeur:Array.isArray(w)?w[6]:w||4,opacite:pa['line-opacity']==null?1:pa['line-opacity']});
+      return this;
+    };
+    Carte.prototype.setPaintProperty=function(id,k,v){if(this.lay[id]&&k==='line-opacity')N.ligne({id:id,opacite:+v}).catch(rien);return this};
+    Carte.prototype.cam=function(o,duree){
+      if(o.padding)this.pad=P(o.padding);
+      var a={marges:this.pad,duree:duree};
+      if(o.center)a.centre=[+o.center[0],+o.center[1]];
+      if(o.zoom!=null)a.zoom=+o.zoom;if(o.bearing!=null)a.cap=+o.bearing;if(o.pitch!=null)a.inclinaison=+o.pitch;
+      N.camera(a).catch(rien);return this;
+    };
+    Carte.prototype.jumpTo=function(o){return this.cam(o||{},0)};
+    Carte.prototype.easeTo=function(o){o=o||{};return this.cam(o,o.duration==null?600:+o.duration)};
+    Carte.prototype.setPadding=function(p){this.pad=P(p);return this.cam({},0)};
+    Carte.prototype.fitBounds=function(B,o){
+      o=o||{};if(!B.c.length)return this;this.pad=P();
+      N.cadrer({points:B.c,marges:P(o.padding),unSeul:B.c.length===1,duree:o.duration===0?0:1}).catch(rien);return this;
+    };
+    function Geo(){}
+    return{Map:Carte,Marker:Marker,LngLatBounds:Bounds,GeolocateControl:Geo,apple:true,natif:true};
+  }
   function mkAdapt(){
     var K=mapkit,C=function(c){return new K.Coordinate(+c[1],+c[0])},CH=K.Map.ColorSchemes;
     function P(p){p=p||{};return new K.Padding(p.top||0,p.right||0,p.bottom||0,p.left||0)}
@@ -2516,6 +2635,7 @@ dialog.mapd.nuit{background:#131a24}
     return{Map:Carte,Marker:Marker,LngLatBounds:Bounds,GeolocateControl:Geo,apple:true};
   }
   function mapLib(){
+    if(!mlP&&nvPlug()){window.maplibregl=nvAdapt(NV);APPLE=true;mlP=Promise.resolve()}
     return mlP||(mlP=mkCharger().catch(function(e){mlP=null;
       var r=mkErr||e&&e.message||'';
       throw new Error(navigator.onLine===false?'La carte a besoin d’une connexion internet.':e&&e.message==='hors connexion'?'Connectez-vous pour afficher la carte.':

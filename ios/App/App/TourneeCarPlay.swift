@@ -7,6 +7,7 @@ import MapKit
 import AVFoundation
 import Speech
 import Capacitor
+import WebKit
 
 // MARK: - Patient de la tournée
 
@@ -41,6 +42,12 @@ struct PatientCar: Codable, Equatable {
 class DomicileBridgeViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(CarPlayTourneePlugin())
+        bridge?.registerPluginInstance(CarteNativePlugin())
+    }
+
+    /// Vue web capable de laisser passer les gestes vers la carte native placée dessous.
+    override open func webView(with frame: CGRect, configuration: WKWebViewConfiguration) -> WKWebView {
+        WebCarte(frame: frame, configuration: configuration)
     }
 }
 
