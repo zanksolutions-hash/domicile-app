@@ -72,6 +72,9 @@ final class CarteNativeVue: MKMapView, MKMapViewDelegate, UIGestureRecognizerDel
     private var reperes: [String: Repere] = [:]
     private var images: [String: UIImage] = [:]
     private var marges = UIEdgeInsets.zero
+    // dernière caméra demandée (lue à la place de camera, qui peut être en pleine animation)
+    private var cibleCap: Double = 0
+    private var cibleInc: Double = 0
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -118,6 +121,7 @@ final class CarteNativeVue: MKMapView, MKMapViewDelegate, UIGestureRecognizerDel
         // logo Plans et mentions tout en bas de l'écran, sous la barre du bas
         insetsLayoutMarginsFromSafeArea = false
         layoutMargins = UIEdgeInsets(top: max(0, -y), left: max(0, -x) + 16, bottom: bas + 6, right: 16)
+        setNeedsLayout()
     }
 
     func recadrer() { poserCadre(marges) }
@@ -134,9 +138,10 @@ final class CarteNativeVue: MKMapView, MKMapViewDelegate, UIGestureRecognizerDel
         let poser = {
             self.poserCadre(self.marges)
             let d = zoom.map { self.distancePour(zoom: $0, lat: c.latitude) } ?? self.camera.centerCoordinateDistance
+            if let i = inclinaison { self.cibleInc = i }
+            if let h = cap { self.cibleCap = h }
             let cam = MKMapCamera(lookingAtCenter: c, fromDistance: d,
-                                  pitch: CGFloat(inclinaison ?? Double(self.camera.pitch)),
-                                  heading: cap ?? self.camera.heading)
+                                  pitch: CGFloat(self.cibleInc), heading: self.cibleCap)
             self.camera = cam
         }
         if duree > 0 {
@@ -154,6 +159,8 @@ final class CarteNativeVue: MKMapView, MKMapViewDelegate, UIGestureRecognizerDel
         let plat = camera.copy() as! MKMapCamera
         plat.pitch = 0
         plat.heading = 0
+        cibleInc = 0
+        cibleCap = 0
         setCamera(plat, animated: false)
         var r = MKMapRect.null
         for p in pts { r = r.union(MKMapRect(origin: MKMapPoint(p), size: MKMapSize(width: 0, height: 0))) }
@@ -274,8 +281,19 @@ final class CarteNativeVue: MKMapView, MKMapViewDelegate, UIGestureRecognizerDel
     }
 
     /// Seul un vrai geste du doigt sur la carte arrête le suivi de la position (jamais une animation de la caméra).
+    private var signale = false
     @objc private func doigt(_ g: UIGestureRecognizer) {
-        if g.state == .began { plugin?.notifyListeners("geste", data: [:]) }
+        switch g.state {
+        case .began: signale = false
+        case .changed:
+            guard !signale else { return }
+            var vrai = false
+            if let p = g as? UIPanGestureRecognizer { let t = p.translation(in: self); vrai = hypot(t.x, t.y) > 24 }
+            else if let p = g as? UIPinchGestureRecognizer { vrai = abs(p.scale - 1) > 0.08 }
+            else if let r = g as? UIRotationGestureRecognizer { vrai = abs(r.rotation) > 0.15 }
+            if vrai { signale = true; plugin?.notifyListeners("geste", data: [:]) }
+        default: break
+        }
     }
 
     func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith o: UIGestureRecognizer) -> Bool { true }
