@@ -511,7 +511,7 @@ dialog.mapd.nuit{background:#131a24}
 </style>
 </head>
 <body class="locked">
-<div class="splash" id="splash" aria-hidden="true"><p class="sp-word"><i class="sp-l">D</i><svg id="spS" viewBox="16 16 68 69"><path class="sp-plan" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><path class="sp-route" id="spR" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><circle class="sp-dep" cx="66" cy="26" r="7"/><g class="sp-dest"><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></g><circle class="sp-car" id="spC" cx="73" cy="30" r="4.2"/></svg><i class="sp-l">micile</i></p><p class="sp-pied">version 1.24.3<br>by Zank Solutions</p></div>
+<div class="splash" id="splash" aria-hidden="true"><p class="sp-word"><i class="sp-l">D</i><svg id="spS" viewBox="16 16 68 69"><path class="sp-plan" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><path class="sp-route" id="spR" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><circle class="sp-dep" cx="66" cy="26" r="7"/><g class="sp-dest"><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></g><circle class="sp-car" id="spC" cx="73" cy="30" r="4.2"/></svg><i class="sp-l">micile</i></p><p class="sp-pied">version 1.24.4<br>by Zank Solutions</p></div>
 <script>(function(){var place,s=document.getElementById('splash'),g=document.getElementById('spS'),r=document.getElementById('spR'),c=document.getElementById('spC'),L=r.getTotalLength(),t0=0,D=1100,place=function(){if(s.classList.contains('mot'))return;g.style.transition='none';g.style.transform='none';var b=g.getBoundingClientRect(),w=s.getBoundingClientRect(),z=Math.min(3.99,w.width*.418/b.width);g.style.transform='translate('+(w.left+w.width/2-b.left-b.width/2)+'px,'+(w.top+w.height*.46-b.top-b.height/2)+'px) scale('+z+')';g.getBoundingClientRect();g.style.transition=''};place();if(document.fonts)document.fonts.ready.then(place);var fin=function(){s.classList.add('out');setTimeout(function(){s.remove()},420)},pose=function(){s.classList.add('fait');setTimeout(function(){s.classList.add('mot')},380);setTimeout(fin,1900)};if(matchMedia('(prefers-reduced-motion: reduce)').matches){s.classList.add('fait','mot','net');return setTimeout(fin,700)}r.style.strokeDasharray=L;r.style.strokeDashoffset=-L;function f(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,p=r.getPointAtLength(L*(1-e));r.style.strokeDashoffset=-L*(1-e);c.setAttribute('cx',p.x);c.setAttribute('cy',p.y);if(k<1)requestAnimationFrame(f);else pose()}setTimeout(function(){requestAnimationFrame(f)},250)})()</script>
 <div class="auth" id="auth" hidden>
   <div class="auth-in">
@@ -821,7 +821,7 @@ dialog.mapd.nuit{background:#131a24}
 
     <div class="danger"><button class="link" type="button" id="syDelAcc">Supprimer mon compte</button></div>
     <p class="hint" style="text-align:center">Version bêta : import d'une liste, carte et guidage intégré en test. La version habituelle reste disponible <a href="../tournee/" style="color:inherit">à son adresse</a>.</p>
-    <p class="ver"><span class="logo xs" aria-hidden="true"><i class="ld">D</i><svg viewBox="16 16 68 69"><path d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="66" cy="26" r="7" fill="#f4f4f2" stroke="currentColor" stroke-width="4.5"/><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></svg>micile</span>Domicile bêta · version 1.24.3</p>
+    <p class="ver"><span class="logo xs" aria-hidden="true"><i class="ld">D</i><svg viewBox="16 16 68 69"><path d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="66" cy="26" r="7" fill="#f4f4f2" stroke="currentColor" stroke-width="4.5"/><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></svg>micile</span>Domicile bêta · version 1.24.4</p>
   </section>
 
   <dialog class="sheet" id="goSheet" aria-labelledby="goT">
@@ -2451,7 +2451,7 @@ dialog.mapd.nuit{background:#131a24}
   var mapPre=false;
   function mapPrecharger(){if(nvPlug()||mapPre||!Y||!Y.session||navigator.onLine===false)return;mapPre=true;mkPret().catch(function(){})}
   /* adaptateur de la carte native : même interface que celui de MapKit JS (imitation de MapLibre) */
-  /* relevé de contrôle (bêta 1.24.3) : derniers évènements de la carte, affichés pendant le guidage */
+  /* relevé de contrôle (bêta 1.24.4) : derniers évènements de la carte, affichés pendant le guidage */
   window.DBG={l:[],cam:'',f:null,on:false};try{DBG.on=localStorage.getItem('domicile-beta-dbg')==='1'}catch(e){}
   window.dbgShow=function(){if(!DBG.on)return;var e=document.getElementById('dbg');if(!e){e=document.createElement('pre');e.id='dbg';e.style.cssText='position:fixed;left:8px;top:calc(env(safe-area-inset-top) + 150px);z-index:99;margin:0;padding:6px 8px;border-radius:8px;background:rgba(0,0,0,.72);color:#fff;font:11px/1.35 ui-monospace,monospace;pointer-events:none;max-width:70vw;white-space:pre-wrap;visibility:visible';var m=document.getElementById('mapD');(m||document.body).appendChild(e)}e.textContent='suivi '+(DBG.f?'oui':'non')+'\n'+DBG.cam+'\n'+DBG.l.join('\n')};
   window.dbg=function(t){DBG.l.push(new Date().toTimeString().slice(3,8)+' '+t);if(DBG.l.length>7)DBG.l.shift();try{dbgShow()}catch(e){}};
@@ -2754,7 +2754,7 @@ dialog.mapd.nuit{background:#131a24}
         mapDk=dk;
         map=new maplibregl.Map({container:'map',style:dk?SOMBRE:STYLE,center:[4.05,50.42],zoom:9,maxPitch:74,attributionControl:{compact:true}});
         map.addControl(new maplibregl.GeolocateControl({positionOptions:{enableHighAccuracy:true},trackUserLocation:true}),'top-right');
-        map.on('dragstart',function(){dbg('dragstart'+(nav&&Date.now()-(nav.t0||0)<=3000?' ignoré':''));if(nav&&!nav.done&&(maplibregl.natif||Date.now()-(nav.t0||0)>3000)){nav.follow=false;$('navRe').hidden=false}});
+        map.on('dragstart',function(){dbg('dragstart'+(nav&&Date.now()-(nav.t0||0)<=3000?' ignoré':''));if(nav&&!nav.done&&(maplibregl.natif||Date.now()-(nav.t0||0)>3000)){nav.follow=false;nav.tg=Date.now();$('navRe').hidden=false}});
         mapOk=new Promise(function(ok){map.on('load',function(){mapSkin();ok()})});
       }else if(dk!==mapDk){
         mapDk=dk;BO={};
@@ -3095,12 +3095,13 @@ dialog.mapd.nuit{background:#131a24}
   /* caméra du guidage : la position est placée dans la zone libre, vue inclinée selon le réglage ; le premier cadrage est immédiat */
   function navCam(at,brg,spd){
     var n=nav,pl=G.vue==='plat',pr=G.vue==='proche',d=n&&n.cam0?1000:0;if(n)n.cam0=true;
-    map.easeTo({center:at,bearing:G.nord?0:brg||0,pitch:pl?0:pr?72:68,zoom:(spd>22?15.800:spd>12?16.500:17.200)+(n&&n.dn<130?.500:0)-(pl?.700:0)+(pr?1.300:0),
+    map.easeTo({center:at,bearing:G.nord?0:brg||0,pitch:pl?0:pr?72:68,zoom:(spd>22?15.200:spd>12?15.700:16.200)+(n&&n.dn<130?.400:0)-(pl?.400:0)+(pr?.700:0),
       padding:{top:Math.round(innerHeight*(pl?(G.nord?.150:.340):pr?.560:.480)),bottom:navPays()?24:120,left:navPays()?320:0,right:0},duration:d,easing:function(t){return t}});
   }
   function navFix(p){
     var n=nav;if(!n||n.done||!p)return;n.last=p;
-    if(p.spd!=null&&G.vit){$('navSp').hidden=false;$('navSp').firstChild.textContent=Math.round(p.spd*3.6)}
+    if(!n.follow&&n.tg&&Date.now()-n.tg>12000){n.follow=true;n.tg=0;$('navRe').hidden=true}
+    $('navSp').hidden=!(p.spd!=null&&G.vit);if(p.spd!=null)$('navSp').firstChild.textContent=Math.round(p.spd*3.6);
     POS=[p.lon,p.lat];
     if(!n.c){var b0=p.head!=null&&p.spd>1.5?p.head:navCap([p.lon,p.lat],n.dest);navGlide([p.lon,p.lat],b0);if(n.follow)navCam([p.lon,p.lat],b0,p.spd);if(!n.busy&&Date.now()-n.t>8000)navRoute(p);return}
     /* cap réel : celui du GPS, sinon celui du déplacement entre deux relevés */
@@ -3169,7 +3170,7 @@ dialog.mapd.nuit{background:#131a24}
       if(dep){n.me.setLngLat(dep);n.at=dep;navCam(dep,navCap(dep,pt),null);n.cam0=!!POS}else map.jumpTo({center:c,zoom:14,pitch:0,bearing:0,padding:{top:0,bottom:0,left:0,right:0}});
       n.watch=navigator.geolocation.watchPosition(function(g){
         if(nav!==n)return;
-        navFix({lat:g.coords.latitude,lon:g.coords.longitude,head:g.coords.heading==null||isNaN(g.coords.heading)?null:g.coords.heading,spd:g.coords.speed==null||isNaN(g.coords.speed)?null:g.coords.speed});
+        navFix({lat:g.coords.latitude,lon:g.coords.longitude,head:g.coords.heading==null||isNaN(g.coords.heading)||g.coords.heading<0?null:g.coords.heading,spd:g.coords.speed==null||isNaN(g.coords.speed)||g.coords.speed<0?null:g.coords.speed});
       },function(e){
         if(nav!==n||n.last)return;
         navTop(e.code===1?'Position refusée':'Position introuvable',e.code===1?'Autorisez la position pour ce site dans les réglages du navigateur.':'Vérifiez que le GPS est activé.','');
@@ -3182,7 +3183,7 @@ dialog.mapd.nuit{background:#131a24}
   $('navOv').addEventListener('click',function(){
     var n=nav;if(!n||!n.c)return;
     var B=new maplibregl.LngLatBounds();n.c.forEach(function(x){B.extend(x)});
-    dbg('vue d’ensemble');n.follow=false;$('navRe').hidden=false;
+    dbg('vue d’ensemble');n.follow=false;n.tg=Date.now();$('navRe').hidden=false;
     map.setPadding({top:0,bottom:0,left:0,right:0});map.fitBounds(B,{padding:navPays()?{top:30,bottom:30,left:350,right:100}:{top:170,bottom:210,left:50,right:70},pitch:0,bearing:0,duration:600});
   });
   navVueShow();
