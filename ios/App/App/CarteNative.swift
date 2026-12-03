@@ -115,7 +115,9 @@ final class CarteNativeVue: MKMapView, MKMapViewDelegate, UIGestureRecognizerDel
         frame = CGRect(x: x, y: y, width: b.width + abs(dx), height: b.height + abs(dy))
         // le logo Plans et les mentions restent dans la partie visible
         let bas = max(0, frame.maxY - b.maxY)
-        layoutMargins = UIEdgeInsets(top: max(0, -y), left: max(0, -x) + 8, bottom: bas + m.bottom + 4, right: 8)
+        // logo Plans et mentions tout en bas de l'écran, sous la barre du bas
+        insetsLayoutMarginsFromSafeArea = false
+        layoutMargins = UIEdgeInsets(top: max(0, -y), left: max(0, -x) + 16, bottom: bas + 6, right: 16)
     }
 
     func recadrer() { poserCadre(marges) }
