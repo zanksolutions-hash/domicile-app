@@ -18,6 +18,7 @@
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
 		C0A7F1032FF0000100D0C1A1 /* IntentionsDomicile.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A7F1022FF0000100D0C1A1 /* IntentionsDomicile.swift */; };
 		C0A7F1052FF0000100D0C1A1 /* CarteNative.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A7F1042FF0000100D0C1A1 /* CarteNative.swift */; };
+		C0A7F1072FF0000100D0C1A1 /* GuidageNatif.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A7F1062FF0000100D0C1A1 /* GuidageNatif.swift */; };
 		C0A7F1012FF0000100D0C1A1 /* TourneeCarPlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A7F1002FF0000100D0C1A1 /* TourneeCarPlay.swift */; };
 /* End PBXBuildFile section */
 
@@ -33,6 +34,7 @@
 		50B271D01FEDC1A000F3C39B /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; path = public; sourceTree = "<group>"; };
 		C0A7F1022FF0000100D0C1A1 /* IntentionsDomicile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntentionsDomicile.swift; sourceTree = "<group>"; };
 		C0A7F1042FF0000100D0C1A1 /* CarteNative.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarteNative.swift; sourceTree = "<group>"; };
+		C0A7F1062FF0000100D0C1A1 /* GuidageNatif.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuidageNatif.swift; sourceTree = "<group>"; };
 		C0A7F1002FF0000100D0C1A1 /* TourneeCarPlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TourneeCarPlay.swift; sourceTree = "<group>"; };
 		9582B6822FE993A50072D4E8 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
@@ -74,6 +76,7 @@
 				C0A7F1002FF0000100D0C1A1 /* TourneeCarPlay.swift */,
 				C0A7F1022FF0000100D0C1A1 /* IntentionsDomicile.swift */,
 				C0A7F1042FF0000100D0C1A1 /* CarteNative.swift */,
+				C0A7F1062FF0000100D0C1A1 /* GuidageNatif.swift */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
@@ -173,6 +176,7 @@
 				C0A7F1012FF0000100D0C1A1 /* TourneeCarPlay.swift in Sources */,
 				C0A7F1032FF0000100D0C1A1 /* IntentionsDomicile.swift in Sources */,
 				C0A7F1052FF0000100D0C1A1 /* CarteNative.swift in Sources */,
+				C0A7F1072FF0000100D0C1A1 /* GuidageNatif.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

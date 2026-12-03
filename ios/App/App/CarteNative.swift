@@ -12,6 +12,8 @@ import Capacitor
 /// (zones envoyées par la partie web) va à la carte.
 class WebCarte: WKWebView {
     weak var carte: CarteNativeVue?
+    /// panneaux natifs du guidage, posés au-dessus de tout
+    weak var panneau: UIView?
     var zones: [CGRect] = []
 
     override init(frame: CGRect, configuration: WKWebViewConfiguration) {
@@ -25,6 +27,10 @@ class WebCarte: WKWebView {
     }
 
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        if let p = panneau, !p.isHidden {
+            let q = convert(point, to: p)
+            if p.point(inside: q, with: event), let v = p.hitTest(q, with: event) { return v }
+        }
         if let c = carte, !c.isHidden, !zones.contains(where: { $0.contains(point) }) {
             if let v = c.hitTest(convert(point, to: c), with: event) { return v }
         }
@@ -66,6 +72,8 @@ final class Ligne {
 
 final class CarteNativeVue: MKMapView, MKMapViewDelegate, UIGestureRecognizerDelegate {
     weak var plugin: CarteNativePlugin?
+    /// appelé à chaque vrai geste du doigt (le guidage natif coupe alors son suivi)
+    var surGeste: (() -> Void)?
     private var lignes: [String: Ligne] = [:]
     private var ordre: [String] = []
     private var parPoly: [ObjectIdentifier: Ligne] = [:]
@@ -125,6 +133,16 @@ final class CarteNativeVue: MKMapView, MKMapViewDelegate, UIGestureRecognizerDel
     }
 
     func recadrer() { poserCadre(marges) }
+
+    /// Points d'intérêt (commerces, etc.) affichés ou masqués.
+    func pointsInteret(_ on: Bool) {
+        if #available(iOS 16.0, *), let conf = preferredConfiguration as? MKStandardMapConfiguration {
+            conf.pointOfInterestFilter = on ? nil : .excludingAll
+            preferredConfiguration = conf
+        } else {
+            pointOfInterestFilter = on ? nil : .excludingAll
+        }
+    }
 
     /// Zoom de la partie web (tuiles de 512 px) vers la distance de la caméra, pour la hauteur réelle de la vue.
     func distancePour(zoom: Double, lat: Double) -> Double {
@@ -354,7 +372,7 @@ final class CarteNativeVue: MKMapView, MKMapViewDelegate, UIGestureRecognizerDel
             if let p = g as? UIPanGestureRecognizer { let t = p.translation(in: self); vrai = hypot(t.x, t.y) > 24 }
             else if let p = g as? UIPinchGestureRecognizer { vrai = abs(p.scale - 1) > 0.08 }
             else if let r = g as? UIRotationGestureRecognizer { vrai = abs(r.rotation) > 0.15 }
-            if vrai { signale = true; suivi = false; plugin?.notifyListeners("geste", data: [:]) }
+            if vrai { signale = true; suivi = false; surGeste?(); plugin?.notifyListeners("geste", data: [:]) }
         default: break
         }
     }
@@ -490,8 +508,11 @@ public class CarteNativePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "style", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "suivre", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "position", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "itineraire", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "itineraire", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "guider", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "finGuidage", returnType: CAPPluginReturnPromise)
     ]
+    private var guidage: Guidage?
 
     private var vue: CarteNativeVue?
     private var fondWeb: UIColor?
@@ -656,6 +677,44 @@ public class CarteNativePlugin: CAPPlugin, CAPBridgedPlugin {
                 let tout = pts(r.polyline).map { [$0.longitude, $0.latitude] }
                 call.resolve(["coords": tout, "distance": r.distance, "duree": r.expectedTravelTime, "etapes": etapes])
             }
+        }
+    }
+
+    /// Guidage entièrement natif vers une destination (la page reçoit ensuite l'évènement « guidage »).
+    @objc func guider(_ call: CAPPluginCall) {
+        guard let d = Self.coord(call.options["vers"]) else { return call.reject("destination manquante") }
+        var o = OptionsGuidage()
+        o.dest = d
+        o.id = call.getString("id") ?? ""
+        o.titre = call.getString("titre") ?? ""
+        o.nom = call.getString("nom") ?? ""
+        o.adresse = call.getString("adresse") ?? ""
+        o.tel = call.getString("tel") ?? ""
+        o.qui = call.getString("qui") ?? ""
+        o.fem = call.getBool("fem") ?? false
+        o.suivant = call.getBool("suivant") ?? false
+        o.peutFaire = call.getBool("peutFaire") ?? false
+        o.plat = (call.getString("vue") ?? "relief") == "plat"
+        o.nord = call.getBool("nord") ?? false
+        o.voix = call.getString("voix") ?? "tout"
+        o.vitesse = call.getBool("vitesse") ?? true
+        o.sansAutoroute = call.getBool("sansAutoroute") ?? false
+        o.simulation = call.getBool("simulation") ?? false
+        DispatchQueue.main.async {
+            guard let web = self.bridge?.webView, let v = self.carte() else { return call.reject("carte absente") }
+            self.guidage?.arreter(etat: nil)
+            let g = Guidage(plugin: self, carte: v, hote: web, options: o)
+            self.guidage = g
+            g.demarrer()
+            call.resolve()
+        }
+    }
+
+    @objc func finGuidage(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            self.guidage?.arreter(etat: nil)
+            self.guidage = nil
+            call.resolve()
         }
     }
 
