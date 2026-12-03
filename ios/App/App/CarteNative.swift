@@ -152,8 +152,69 @@ final class CarteNativeVue: MKMapView, MKMapViewDelegate, UIGestureRecognizerDel
         }
     }
 
+    // MARK: Suivi de la position (caméra et flèche calculées ici, comme dans Plans)
+
+    private var moi: Repere?
+    private(set) var suivi = false
+    private var suiviPlat = false
+    private var suiviNord = false
+    private var derniere: CLLocationCoordinate2D?
+    private var dernierCap: Double = 0
+    private var derniereVitesse: Double = 0
+    private var distLisse: Double = 0
+
+    /// Active ou coupe le suivi ; `fleche: false` retire la flèche de position.
+    func suivre(actif: Bool, plat: Bool?, nord: Bool?, marges m: UIEdgeInsets?, fleche: Bool?) {
+        if let p = plat { suiviPlat = p }
+        if let n = nord { suiviNord = n }
+        if let m = m { marges = m }
+        if fleche == false, let r = moi { removeAnnotation(r); moi = nil; derniere = nil }
+        suivi = actif
+        if actif, let c = derniere {
+            UIView.animate(withDuration: 0.6, delay: 0, options: [.curveEaseInOut, .beginFromCurrentState, .allowUserInteraction]) {
+                self.poserCamera(c, cap: self.dernierCap, vitesse: self.derniereVitesse, lisser: false)
+            }
+        }
+    }
+
+    /// Nouvelle position : la flèche glisse jusqu'à elle pendant `duree` secondes, la caméra suit si le suivi est actif.
+    func position(_ c: CLLocationCoordinate2D, cap: Double, vitesse: Double, duree: Double) {
+        derniere = c
+        dernierCap = cap
+        derniereVitesse = vitesse
+        let r: Repere
+        if let x = moi { r = x } else {
+            r = Repere(id: "moi", coordinate: c, genre: "fleche", texte: "")
+            moi = r
+            addAnnotation(r)
+        }
+        r.rotation = cap
+        let bouger = {
+            r.coordinate = c
+            if self.suivi { self.poserCamera(c, cap: cap, vitesse: vitesse, lisser: duree > 0) }
+        }
+        if duree > 0 {
+            UIView.animate(withDuration: duree, delay: 0, options: [.curveLinear, .beginFromCurrentState, .allowUserInteraction], animations: bouger)
+        } else {
+            bouger()
+        }
+        if let v = view(for: r) { tourner(v, r) }
+    }
+
+    /// Distance de la caméra selon la vitesse (lissée pour éviter les à-coups), vue inclinée ou à plat.
+    private func poserCamera(_ c: CLLocationCoordinate2D, cap: Double, vitesse: Double, lisser: Bool) {
+        poserCadre(marges)
+        let base: Double = vitesse > 22 ? 1150 : vitesse > 12 ? 850 : 600
+        let voulu = suiviPlat ? base * 1.5 : base
+        distLisse = (lisser && distLisse > 0) ? distLisse * 0.85 + voulu * 0.15 : voulu
+        cibleInc = suiviPlat ? 0 : 58
+        cibleCap = suiviNord ? 0 : cap
+        camera = MKMapCamera(lookingAtCenter: c, fromDistance: distLisse, pitch: CGFloat(cibleInc), heading: cibleCap)
+    }
+
     func cadrer(_ pts: [CLLocationCoordinate2D], marges m: UIEdgeInsets, unSeul: Bool, duree: Double) {
         guard !pts.isEmpty else { return }
+        suivi = false
         marges = .zero
         poserCadre(.zero)
         let plat = camera.copy() as! MKMapCamera
@@ -229,6 +290,8 @@ final class CarteNativeVue: MKMapView, MKMapViewDelegate, UIGestureRecognizerDel
     }
 
     func toutEffacer() {
+        if let r = moi { removeAnnotation(r); moi = nil; derniere = nil }
+        suivi = false
         removeAnnotations(Array(reperes.values))
         reperes.removeAll()
         removeOverlays(overlays)
@@ -291,7 +354,7 @@ final class CarteNativeVue: MKMapView, MKMapViewDelegate, UIGestureRecognizerDel
             if let p = g as? UIPanGestureRecognizer { let t = p.translation(in: self); vrai = hypot(t.x, t.y) > 24 }
             else if let p = g as? UIPinchGestureRecognizer { vrai = abs(p.scale - 1) > 0.08 }
             else if let r = g as? UIRotationGestureRecognizer { vrai = abs(r.rotation) > 0.15 }
-            if vrai { signale = true; plugin?.notifyListeners("geste", data: [:]) }
+            if vrai { signale = true; suivi = false; plugin?.notifyListeners("geste", data: [:]) }
         default: break
         }
     }
@@ -424,7 +487,9 @@ public class CarteNativePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "retirer", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "effacer", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "zones", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "style", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "style", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "suivre", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "position", returnType: CAPPluginReturnPromise)
     ]
 
     private var vue: CarteNativeVue?
@@ -515,6 +580,25 @@ public class CarteNativePlugin: CAPPlugin, CAPBridgedPlugin {
             // relevé de contrôle : caméra réellement posée par MapKit
             call.resolve(["inc": Double(v.camera.pitch), "cap": v.camera.heading,
                           "dist": v.camera.centerCoordinateDistance, "alt": v.camera.altitude])
+        }
+    }
+
+    @objc func suivre(_ call: CAPPluginCall) {
+        let actif = call.getBool("actif") ?? false
+        let plat = call.getBool("plat"), nord = call.getBool("nord"), fleche = call.getBool("fleche")
+        let m = Self.marges(call.getObject("marges"))
+        DispatchQueue.main.async {
+            self.carte()?.suivre(actif: actif, plat: plat, nord: nord, marges: m, fleche: fleche)
+            call.resolve()
+        }
+    }
+
+    @objc func position(_ call: CAPPluginCall) {
+        guard let c = Self.coord(call.options["coord"]) else { return call.reject("coord manquante") }
+        let cap = num(call, "cap") ?? 0, v = num(call, "vitesse") ?? 0, d = num(call, "duree") ?? 0
+        DispatchQueue.main.async {
+            self.carte()?.position(c, cap: cap, vitesse: v, duree: d / 1000)
+            call.resolve()
         }
     }
 
