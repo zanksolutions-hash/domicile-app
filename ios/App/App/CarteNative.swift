@@ -74,6 +74,8 @@ final class CarteNativeVue: MKMapView, MKMapViewDelegate, UIGestureRecognizerDel
     weak var plugin: CarteNativePlugin?
     /// appelé à chaque vrai geste du doigt (le guidage natif coupe alors son suivi)
     var surGeste: (() -> Void)?
+    /// touche d'un repère : le guidage natif le prend (bornes) avant la page web
+    var surRepere: ((String) -> Bool)?
     private var lignes: [String: Ligne] = [:]
     private var ordre: [String] = []
     private var parPoly: [ObjectIdentifier: Ligne] = [:]
@@ -358,6 +360,7 @@ final class CarteNativeVue: MKMapView, MKMapViewDelegate, UIGestureRecognizerDel
     func mapView(_ mapView: MKMapView, didSelect view: MKAnnotationView) {
         guard let r = view.annotation as? Repere else { return }
         mapView.deselectAnnotation(r, animated: false)
+        if let f = surRepere, f(r.id) { return }
         if r.cliquable { plugin?.notifyListeners("repere", data: ["id": r.id]) }
     }
 
@@ -445,6 +448,17 @@ final class CarteNativeVue: MKMapView, MKMapViewDelegate, UIGestureRecognizerDel
                 UIColor(red: 0.11, green: 0.494, blue: 0.839, alpha: 1).setFill()
                 UIBezierPath(ovalIn: CGRect(x: 3, y: 3, width: 12, height: 12)).fill()
             }
+        case "borne":
+            i = UIGraphicsImageRenderer(size: CGSize(width: 34, height: 34)).image { _ in
+                UIColor.white.setFill()
+                UIBezierPath(ovalIn: CGRect(x: 0, y: 0, width: 34, height: 34)).fill()
+                UIColor(red: 0.184, green: 0.62, blue: 0.267, alpha: 1).setFill()
+                UIBezierPath(ovalIn: CGRect(x: 2, y: 2, width: 30, height: 30)).fill()
+                let conf = UIImage.SymbolConfiguration(pointSize: 15, weight: .bold)
+                if let h = UIImage(systemName: "bolt.fill", withConfiguration: conf)?.withTintColor(.white, renderingMode: .alwaysOriginal) {
+                    h.draw(in: CGRect(x: 17 - h.size.width / 2, y: 17 - h.size.height / 2, width: h.size.width, height: h.size.height))
+                }
+            }
         case "maison":
             i = UIGraphicsImageRenderer(size: CGSize(width: 32, height: 32)).image { _ in
                 let p = UIBezierPath(roundedRect: CGRect(x: 1, y: 1, width: 30, height: 30), cornerRadius: 9)
@@ -510,7 +524,8 @@ public class CarteNativePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "position", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "itineraire", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "guider", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "finGuidage", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "finGuidage", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "bornes", returnType: CAPPluginReturnPromise)
     ]
     private var guidage: Guidage?
 
@@ -700,6 +715,8 @@ public class CarteNativePlugin: CAPPlugin, CAPBridgedPlugin {
         o.vitesse = call.getBool("vitesse") ?? true
         o.sansAutoroute = call.getBool("sansAutoroute") ?? false
         o.simulation = call.getBool("simulation") ?? false
+        o.borne = call.getBool("borne") ?? false
+        o.apres = num(call, "apres") ?? 0
         DispatchQueue.main.async {
             guard let web = self.bridge?.webView, let v = self.carte() else { return call.reject("carte absente") }
             self.guidage?.arreter(etat: nil)
@@ -707,6 +724,39 @@ public class CarteNativePlugin: CAPPlugin, CAPBridgedPlugin {
             self.guidage = g
             g.demarrer()
             call.resolve()
+        }
+    }
+
+    /// Bornes de recharge connues d'Apple autour de points donnés (seules des coordonnées partent vers Apple).
+    static func chercherBornes(autour pts: [CLLocationCoordinate2D], rayon: Double, fin: @escaping ([MKMapItem]) -> Void) {
+        var vus = Set<String>(), tout: [MKMapItem] = [], reste = pts.count
+        if reste == 0 { return fin([]) }
+        for c in pts {
+            let r = MKLocalPointsOfInterestRequest(center: c, radius: rayon)
+            r.pointOfInterestFilter = MKPointOfInterestFilter(including: [.evCharger])
+            MKLocalSearch(request: r).start { rep, _ in
+                DispatchQueue.main.async {
+                    for it in rep?.mapItems ?? [] {
+                        let k = String(format: "%.4f,%.4f", it.placemark.coordinate.latitude, it.placemark.coordinate.longitude)
+                        if vus.insert(k).inserted { tout.append(it) }
+                    }
+                    reste -= 1
+                    if reste == 0 { fin(tout) }
+                }
+            }
+        }
+    }
+
+    @objc func bornes(_ call: CAPPluginCall) {
+        let pts = ((call.options["autour"] as? [Any]) ?? []).compactMap { Self.coord($0) }
+        let rayon = num(call, "rayon") ?? 4000
+        DispatchQueue.main.async {
+            Self.chercherBornes(autour: pts, rayon: rayon) { l in
+                call.resolve(["bornes": l.map { it -> [String: Any] in
+                    ["nom": it.name ?? "Borne de recharge", "lat": it.placemark.coordinate.latitude,
+                     "lon": it.placemark.coordinate.longitude, "adresse": it.placemark.title ?? ""]
+                }])
+            }
         }
     }
 

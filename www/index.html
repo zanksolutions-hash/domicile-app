@@ -512,7 +512,7 @@ dialog.mapd.nuit{background:#131a24}
 </style>
 </head>
 <body class="locked">
-<div class="splash" id="splash" aria-hidden="true"><p class="sp-word"><i class="sp-l">D</i><svg id="spS" viewBox="16 16 68 69"><path class="sp-plan" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><path class="sp-route" id="spR" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><circle class="sp-dep" cx="66" cy="26" r="7"/><g class="sp-dest"><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></g><circle class="sp-car" id="spC" cx="73" cy="30" r="4.2"/></svg><i class="sp-l">micile</i></p><p class="sp-pied">version 1.29.0<br>by Zank Solutions</p></div>
+<div class="splash" id="splash" aria-hidden="true"><p class="sp-word"><i class="sp-l">D</i><svg id="spS" viewBox="16 16 68 69"><path class="sp-plan" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><path class="sp-route" id="spR" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><circle class="sp-dep" cx="66" cy="26" r="7"/><g class="sp-dest"><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></g><circle class="sp-car" id="spC" cx="73" cy="30" r="4.2"/></svg><i class="sp-l">micile</i></p><p class="sp-pied">version 1.30.0<br>by Zank Solutions</p></div>
 <script>(function(){var place,s=document.getElementById('splash'),g=document.getElementById('spS'),r=document.getElementById('spR'),c=document.getElementById('spC'),L=r.getTotalLength(),t0=0,D=1100,place=function(){if(s.classList.contains('mot'))return;g.style.transition='none';g.style.transform='none';var b=g.getBoundingClientRect(),w=s.getBoundingClientRect(),z=Math.min(3.99,w.width*.418/b.width);g.style.transform='translate('+(w.left+w.width/2-b.left-b.width/2)+'px,'+(w.top+w.height*.46-b.top-b.height/2)+'px) scale('+z+')';g.getBoundingClientRect();g.style.transition=''};place();if(document.fonts)document.fonts.ready.then(place);var fin=function(){s.classList.add('out');setTimeout(function(){s.remove()},420)},pose=function(){s.classList.add('fait');setTimeout(function(){s.classList.add('mot')},380);setTimeout(fin,1900)};if(matchMedia('(prefers-reduced-motion: reduce)').matches){s.classList.add('fait','mot','net');return setTimeout(fin,700)}r.style.strokeDasharray=L;r.style.strokeDashoffset=-L;function f(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,p=r.getPointAtLength(L*(1-e));r.style.strokeDashoffset=-L*(1-e);c.setAttribute('cx',p.x);c.setAttribute('cy',p.y);if(k<1)requestAnimationFrame(f);else pose()}setTimeout(function(){requestAnimationFrame(f)},250)})()</script>
 <div class="auth" id="auth" hidden>
   <div class="auth-in">
@@ -635,7 +635,7 @@ dialog.mapd.nuit{background:#131a24}
   <p class="msg" id="msg" role="status" hidden></p>
 
   <section class="view" data-view="tour">
-    <div class="hello"><p>Bonjour<b>Docteur</b></p><button class="chip" type="button" id="date" aria-label="Ouvrir l'agenda"></button></div>
+    <div class="hello"><p>Bonjour<b></b></p><button class="chip" type="button" id="date" aria-label="Ouvrir l'agenda"></button></div>
     <div class="acces" id="acces" hidden></div>
     <div class="days" id="days" data-noswipe role="group" aria-label="Jour de la tournée"></div>
     <h1 id="dayT">Votre tournée <em>du jour</em></h1>
@@ -823,7 +823,7 @@ dialog.mapd.nuit{background:#131a24}
 
     <div class="danger"><button class="link" type="button" id="syDelAcc">Supprimer mon compte</button></div>
     <p class="hint" style="text-align:center">Version bêta : import d'une liste, carte et guidage intégré en test. La version habituelle reste disponible <a href="../tournee/" style="color:inherit">à son adresse</a>.</p>
-    <p class="ver"><span class="logo xs" aria-hidden="true"><i class="ld">D</i><svg viewBox="16 16 68 69"><path d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="66" cy="26" r="7" fill="#f4f4f2" stroke="currentColor" stroke-width="4.5"/><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></svg>micile</span>Domicile bêta · version 1.28.0</p>
+    <p class="ver"><span class="logo xs" aria-hidden="true"><i class="ld">D</i><svg viewBox="16 16 68 69"><path d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="66" cy="26" r="7" fill="#f4f4f2" stroke="currentColor" stroke-width="4.5"/><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></svg>micile</span>Domicile bêta · version 1.30.0</p>
   </section>
 
   <dialog class="sheet" id="goSheet" aria-labelledby="goT">
@@ -1063,7 +1063,7 @@ dialog.mapd.nuit{background:#131a24}
   }
 
   /* ordre : arrêt de recharge, urgences, matin, sans créneau, après-midi ; visites faites en bas */
-  function rank(p){var b=bk(p)||{};return p.pin?0:p.urgent?1:b.slot==='am'?2:b.slot==='pm'?4:3}
+  function rank(p){var b=bk(p)||{};return p.pin?0:p.later?5:p.urgent?1:b.slot==='am'?2:b.slot==='pm'?4:3}
   function ordered(){
     var todo=S.patients.filter(nd),done=S.patients.filter(function(p){return p.done});
     /* on enchaîne toujours vers la visite la plus proche de la précédente ; le point de départ est la
@@ -1109,7 +1109,7 @@ dialog.mapd.nuit{background:#131a24}
     if(last&&leg(last.id,todo[0].id)){cur=last.id;t=last.doneAt}
     todo.forEach(function(p,i){
       if(!ok)return;var l=leg(cur,p.id);if(!l){ok=false;return}
-      t+=l.t*1000;r.eta[p.id]=t;t+=(p.ev?30:S.set.visit)*60000;
+      t+=l.t*1000;r.eta[p.id]=t;t+=(p.ev?(p.charge||30):S.set.visit)*60000;
       if(i===0&&t<now&&!fut)t=now;
       cur=p.id;
     });
@@ -1185,7 +1185,7 @@ dialog.mapd.nuit{background:#131a24}
           p.unroutable?'<p class="dist"><span>Itinéraire introuvable</span></p>':'<p class="dist"><span>Distance à calculer</span></p>';
         return '<li class="card'+(first?' next':'')+(p.urgent&&!p.done?' urgent':'')+(p.done?' done':'')+'" data-id="'+p.id+'">'+
           '<span class="num">'+num+'</span>'+(first?'<p class="kicker">Prochaine visite</p>':'')+
-          '<div class="who"><strong>'+esc(p.name)+'</strong>'+(p.ev?'<span class="tag ev">RECHARGE</span>':'')+(p.urgent&&!p.done?'<span class="tag">URGENT</span>':'')+(slot&&!p.done?'<span class="tag slot">'+SLOT[slot].toUpperCase()+'</span>':'')+(p.done?'<span class="tag ok">FAIT</span>':'')+'</div>'+
+          '<div class="who"><strong>'+esc(p.name)+'</strong>'+(p.ev?'<span class="tag ev">RECHARGE'+(p.charge?' · '+p.charge+' MIN':'')+'</span>':'')+(p.motif&&!p.done&&MOTIF[p.motif.m]?'<span class="tag slot">'+MOTIF[p.motif.m].toUpperCase()+'</span>':'')+(p.urgent&&!p.done?'<span class="tag">URGENT</span>':'')+(slot&&!p.done?'<span class="tag slot">'+SLOT[slot].toUpperCase()+'</span>':'')+(p.done?'<span class="tag ok">FAIT</span>':'')+'</div>'+
           '<p class="addr">'+esc(p.label)+'</p>'+(note&&!p.done?'<p class="note">'+esc(note)+'</p>':'')+d+
           '<div class="acts">'+
             (p.done||p.ev?'':'<button class="pill soft urg" type="button" data-act="urg" aria-pressed="'+!!p.urgent+'">Urgent</button>')+
@@ -1617,19 +1617,25 @@ dialog.mapd.nuit{background:#131a24}
   }
 
   /* recharge : bornes proches du trajet vers la prochaine visite, ou recherche dans une appli */
-  var evFound=[];
+  var evFound=[],evDur=30;
   $('evBtn').addEventListener('click',function(){
     $('goT').innerHTML='Recharger <em>la voiture</em>';
-    $('goHint').textContent='Ajoutez une borne comme prochain arrêt, ou cherchez-en une sur Chargemap.';
-    $('goApps').innerHTML='<button class="pill wide" type="button" id="evNear" style="margin-top:0">Bornes proches de mon trajet</button><div id="evList"></div>'+
-      appL('https://chargemap.com/map','Chargemap','Carte des bornes, prix et disponibilité');
+    $('goHint').textContent='Ajoutez une borne comme prochain arrêt. Les heures d\'arrivée tiennent compte de la charge.';
+    $('goApps').innerHTML='<p class="hint" style="margin:0 0 6px">Durée de la charge</p><div class="seg" id="evDur" role="group" aria-label="Durée de la charge">'+
+      [15,30,45].map(function(m){return '<button type="button" data-evdur="'+m+'" aria-pressed="'+(m===evDur)+'">'+m+' min</button>'}).join('')+'</div>'+
+      '<button class="pill wide" type="button" id="evNear">Bornes proches de mon trajet</button><div id="evList"></div>';
     sheet();
   });
   function evSearch(){
     var box=$('evList'),btn=$('evNear');
     btn.disabled=true;box.innerHTML='<p class="hint">Recherche des bornes…</p>';
     (S.pos?Promise.resolve():locate().then(function(p){S.pos=p;save()})).then(function(){
-      var nx=ordered().filter(nd)[0];
+      var nx=ordered().filter(function(x){return nd(x)&&!x.ev})[0];
+      if(nvPlug())return NV.bornes({autour:[[S.pos.lon,S.pos.lat]].concat(nx?[[+nx.lon,+nx.lat]]:[]),rayon:4000}).then(function(r){
+        evFound=((r&&r.bornes)||[]).map(function(e){var d=hav(S.pos,e);return{lat:e.lat,lon:e.lon,name:e.nom||'Borne de recharge',d:d,det:d+(nx?hav(e,nx):0)}})
+          .sort(function(a,b){return a.det-b.det}).slice(0,6);
+        evListe(box);
+      });
       var q='[out:json][timeout:12];(node[amenity=charging_station](around:4000,'+S.pos.lat+','+S.pos.lon+');'+(nx?'node[amenity=charging_station](around:4000,'+nx.lat+','+nx.lon+');':'')+');out 80;';
       var ac=new AbortController(),to=setTimeout(function(){ac.abort()},12000);
       return fetch(OVP+encodeURIComponent(q),{signal:ac.signal}).then(function(r){clearTimeout(to);if(!r.ok)throw 0;return r.json()}).then(function(j){
@@ -1637,14 +1643,19 @@ dialog.mapd.nuit{background:#131a24}
           var t=e.tags||{},d=hav(S.pos,e);
           return{lat:e.lat,lon:e.lon,name:t.name||t.operator||t.brand||'Borne de recharge',d:d,det:d+(nx?hav(e,nx):0)};
         }).sort(function(a,b){return a.det-b.det}).slice(0,5);
-        box.innerHTML=evFound.length?evFound.map(function(e,i){
-          return '<div class="ev-i"><span><b>'+esc(e.name)+'</b><small>À '+km(e.d)+' à vol d\'oiseau</small></span><button class="pill" type="button" data-evadd="'+i+'">Ajouter</button></div>';
-        }).join(''):'<p class="hint">Aucune borne trouvée à moins de 4 km.</p>';
-      },function(){throw new Error('Le service de recherche des bornes ne répond pas. Essayez Chargemap ci-dessous.')});
+        evListe(box);
+      },function(){throw new Error('Le service de recherche des bornes ne répond pas. Réessayez dans un instant.')});
     }).catch(function(e){box.innerHTML='<p class="hint">'+esc(e&&e.message||'Recherche impossible.')+'</p>'}).then(function(){btn.disabled=false});
+  }
+  function evListe(box){
+    box.innerHTML=evFound.length?evFound.map(function(e,i){
+      return '<div class="ev-i"><span><b>'+esc(e.name)+'</b><small>À '+km(e.d)+' à vol d\'oiseau</small></span><button class="pill" type="button" data-evadd="'+i+'">Ajouter</button></div>';
+    }).join(''):'<p class="hint">Aucune borne trouvée à moins de 4 km.</p>';
   }
   $('goApps').addEventListener('click',function(e){
     if(e.target.closest('#evNear'))return evSearch();
+    var du=e.target.closest('[data-evdur]');if(du){evDur=+du.dataset.evdur;$('evDur').querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===du)});return}
+    if(skClic(e))return;
     if(e.target.closest('[data-nav]'))return navStart(navPt);
     var r=e.target.closest('[data-retto]');if(r){setRetTo(r.dataset.retto);return openRet()}
     var cm=e.target.closest('[data-calm]');if(cm)return openCal(cm.dataset.calm);
@@ -1652,12 +1663,12 @@ dialog.mapd.nuit{background:#131a24}
     if(cd){$('goSheet').close();tab('tour');if(cd.dataset.cal!==S.cur){if(cd.dataset.cal>day())stat('planif');useDay(cd.dataset.cal);store();render();say('');if(S.patients.some(nd)&&S.pos&&!S.mx)refresh()}return}
     var b=e.target.closest('[data-evadd]');if(!b)return;
     var v=evFound[+b.dataset.evadd];if(!v)return;
-    S.patients.push({id:newId(),ev:true,pin:true,name:'Recharge',addr:v.name,label:v.name,lat:v.lat,lon:v.lon,urgent:false,done:false,dist:null,dur:null});
+    S.patients.push({id:newId(),ev:true,pin:true,charge:evDur,name:'Recharge',addr:v.name,label:v.name,lat:v.lat,lon:v.lon,urgent:false,done:false,dist:null,dur:null});
     save();$('goSheet').close();render();tab('tour');refresh();
     say('Borne ajoutée comme prochain arrêt.');
   });
   $('goClose').addEventListener('click',function(){$('goSheet').close()});
-  $('goSheet').addEventListener('close',function(){this.classList.remove('center')});
+  $('goSheet').addEventListener('close',function(){this.classList.remove('center');skFin()});
   (function(){
     var d=$('goSheet'),y0=null,dy=0;
     d.addEventListener('touchstart',function(e){y0=d.scrollTop<=0&&e.touches.length===1?e.touches[0].clientY:null;dy=0},{passive:true});
@@ -2015,7 +2026,7 @@ dialog.mapd.nuit{background:#131a24}
     renderAcces();
     $('accName').textContent=[m.prenom,m.nom].join(' ');$('accMail').textContent=m.email;
     profAff();
-    var h=document.querySelector('[data-view=tour] .hello b');if(h)h.textContent=nomAffiche(m)||'Docteur';
+    var h=document.querySelector('[data-view=tour] .hello b');if(h)h.textContent=[m.prenom,m.nom].join(' ').trim()||nomAffiche(m);
   }
   /* profession et genre, modifiables dans Compte ; enregistrés sur le serveur (PUT /profil) */
   function profAff(){var m=Y&&Y.moi||{};$('pSpec').value=m.specialite||'autre';
@@ -2483,7 +2494,7 @@ dialog.mapd.nuit{background:#131a24}
   var NV=null;
   function nvPlug(){
     if(NV!==null)return NV;NV=false;
-    try{if(natifIos())NV=natif('CarteNative',['afficher','camera','cadrer','ligne','repere','retirer','effacer','zones','style','suivre','position','itineraire','guider','finGuidage'])}catch(e){NV=false}
+    try{if(natifIos())NV=natif('CarteNative',['afficher','camera','cadrer','ligne','repere','retirer','effacer','zones','style','suivre','position','itineraire','guider','finGuidage','bornes'])}catch(e){NV=false}
     return NV;
   }
   /* le script Apple se télécharge dès l'ouverture, même avant la connexion ; l'initialisation suit dès qu'on est connecté */
@@ -3241,7 +3252,8 @@ dialog.mapd.nuit{background:#131a24}
     if(e.etat==='voix'){G.voix=e.voix==='non'?'non':'tout';gSave();return}
     if(!n||!n.natif)return;
     var p=n.dest;nav=null;$('mapD').classList.remove('gn');
-    if(e.etat==='suivant'){var nx=navSuivant(p);if(nx){navStart(nx);return}}
+    if(e.etat==='suivant')return skip(p);
+    if(e.etat==='borne')return navBorne(p,e);
     if($('mapD').open)$('mapD').close();
     if(e.etat==='fait')navFait(p);
   }
@@ -3255,16 +3267,94 @@ dialog.mapd.nuit{background:#131a24}
       if(!map.natif){NVG=false;d.classList.remove('gn');nav=null;return navStart(pt)}
       m.hidden=true;mks.forEach(function(x){x.remove()});mks=[];mapSeq++;mapLine([],false);
       if(!NVGev){NVGev=true;NV.addListener('guidage',navNatifEv)}
-      var tel=pt.ev?'':((bk(pt)||{}).phone||'').replace(/[^\d+]/g,'');
+      /* vers une borne : le téléphone et l'heure d'arrivée sont ceux du patient qui suit */
+      var pa=pt.ev?navApres(pt):null,tel=((bk(pa||pt)||{}).phone||'').replace(/[^\d+]/g,'');if(pt.ev&&!pa)tel='';
       NV.guider({vers:[+pt.lon,+pt.lat],id:pt.id||'',titre:pt.name&&!pt.ev&&G.nom==='masque'?navNom(pt):'Vers '+navNom(pt).replace(/^Borne/,'la borne'),
         nom:navNom(pt),adresse:pt.name&&!pt.ev&&G.nom==='masque'?'':pt.label||'',tel:tel,qui:qui(),fem:!!fem(),suivant:!!navSuivant(pt),
-        peutFaire:!!(pt.id&&S.patients.indexOf(pt)>=0&&!pt.done&&!pt.ev),vue:G.vue,nord:!!G.nord,voix:G.voix,vitesse:!!G.vit,sansAutoroute:!!G.auto,simulation:!!G.sim})
+        peutFaire:!!(pt.id&&S.patients.indexOf(pt)>=0&&!pt.done),borne:!!pt.ev,apres:pa?(pt.charge||30)*60+hav(pt,pa)*1.3/11.1:0,vue:G.vue,nord:!!G.nord,voix:G.voix,vitesse:!!G.vit,sansAutoroute:!!G.auto,simulation:!!G.sim})
       .catch(function(){if(nav!==n)return;NVG=false;d.classList.remove('gn');nav=null;navStart(pt)});
     });
   }
+  /* patient qui suit une borne (celui vers qui on allait quand l'arrêt a été ajouté, sinon le premier à faire) */
+  function navApres(b){
+    var L=ordered().filter(function(x){return nd(x)&&!x.ev&&x.lat!=null});
+    return(b.pour&&L.find(function(x){return x.id===b.pour}))||L[0]||null;
+  }
+  /* borne choisie pendant le guidage : arrêt glissé avant le patient, guidage vers la borne, puis reprise */
+  function navBorne(p,e){
+    if(!isFinite(+e.lat)||!isFinite(+e.lon))return;
+    var b={id:newId(),ev:true,pin:true,charge:+e.charge||30,pour:p&&!p.ev?p.id:'',name:'Recharge',addr:e.nom||'Borne de recharge',label:e.nom||'Borne de recharge',
+      lat:+e.lat,lon:+e.lon,urgent:false,done:false,dist:null,dur:null};
+    S.patients.push(b);save();render();
+    navStart(b);
+    if(S.pos)setTimeout(function(){refresh()},1500);
+  }
+
+  /* « Patient suivant » : motif, choix du suivant, 5 secondes pour annuler, SMS, heures recalculées */
+  var MOTIF={absent:'Absent',reporte:'Reporté',pret:'Pas prêt',annule:'Annulé'},SK=null;
+  function skip(p){
+    if(!p||p.ev){var nx=navSuivant(p);if(nx)navStart(nx);return}
+    SK={p:p,m:'',sms:false};skVue();
+    $('goSheet').classList.add('center');sheet();
+  }
+  function skTel(p){return((bk(p)||{}).phone||'').replace(/[^\d+]/g,'')}
+  function skVue(){
+    var p=SK.p,ici=S.pos||p,tel=skTel(p);
+    var L=ordered().filter(function(x){return nd(x)&&!x.ev&&x.lat!=null&&x!==p});
+    var prevu=L[0],proche=L.slice().sort(function(a,b){return hav(ici,a)-hav(ici,b)})[0];
+    $('goT').innerHTML='Passer <em>'+esc(navNom(p))+'</em>';
+    $('goHint').textContent='Pourquoi ? (facultatif, noté sur la fiche)';
+    var ch=function(x,t){return '<button class="pill wide'+(x===prevu?' go':' soft')+'" type="button" data-skgo="'+esc(x.id)+'" style="margin-top:8px">'+t+' : '+esc(navNom(x))+' · '+km(hav(ici,x))+'</button>'};
+    $('goApps').innerHTML='<div class="seg" role="group" aria-label="Motif">'+Object.keys(MOTIF).map(function(k){
+        return '<button type="button" data-skm="'+k+'" aria-pressed="'+(SK.m===k)+'">'+MOTIF[k]+'</button>'}).join('')+'</div>'+
+      (tel&&SK.m&&SK.m!=='annule'?'<label class="sw" style="margin-top:10px">Prévenir '+esc(navNom(p))+' par SMS <input type="checkbox" data-sksms'+(SK.sms?' checked':'')+'></label>':'')+
+      (SK.m==='reporte'?'<p class="hint">Remis en fin de tournée.</p>':SK.m==='annule'?'<p class="hint">Retiré de la tournée du jour.</p>':'')+
+      (prevu?ch(prevu,'Prochain prévu'):'<p class="hint">Plus aucun autre patient à voir.</p>')+(proche&&proche!==prevu?ch(proche,'Le plus proche d\'ici'):'')+
+      '<button class="pill soft wide" type="button" data-skback style="margin-top:8px">Reprendre vers '+esc(navNom(p))+'</button>';
+  }
+  function skClic(e){
+    if(!SK)return false;
+    var m=e.target.closest('[data-skm]');
+    if(m){SK.m=SK.m===m.dataset.skm?'':m.dataset.skm;SK.sms=!!skTel(SK.p)&&(SK.m==='reporte'||SK.m==='pret'||SK.m==='absent');skVue();return true}
+    var c=e.target.closest('[data-sksms]');if(c){SK.sms=c.checked;return true}
+    if(e.target.closest('[data-skback]')){var p=SK.p;SK=null;$('goSheet').close();navStart(p);return true}
+    if(e.target.closest('[data-skx]')){clearInterval(SK.tm);SK.go=null;skVue();return true}
+    var g=e.target.closest('[data-skgo]');
+    if(g){
+      var nx=S.patients.find(function(x){return x.id===g.dataset.skgo});if(!nx)return true;
+      SK.go=nx;SK.n=5;
+      var aff=function(){$('goHint').textContent='';$('goApps').innerHTML='<p class="hint" style="font-size:17px;text-align:center;margin:6px 0 12px">Départ vers <b>'+esc(navNom(nx))+'</b> dans '+SK.n+' s</p>'+
+        '<button class="pill wide" type="button" data-skx>Annuler</button>'};
+      aff();
+      SK.tm=setInterval(function(){if(!SK){return}SK.n--;if(SK.n<=0){clearInterval(SK.tm);skFaire()}else aff()},1000);
+      return true;
+    }
+    return false;
+  }
+  function skFaire(){
+    var k=SK,p=k.p,nx=k.go,f=bk(p),tel=skTel(p);SK=null;
+    if(k.m){
+      p.motif={m:k.m,t:Date.now()};
+      if(f){f.motifs=(f.motifs||[]).concat([{m:k.m,t:Date.now()}]).slice(-20)}
+      if(k.m==='reporte')p.later=true;
+      if(k.m==='annule'){var i=S.patients.indexOf(p);if(i>=0)S.patients.splice(i,1)}
+    }
+    save();render();
+    $('goSheet').close();navStart(nx);
+    if(S.pos)setTimeout(function(){refresh()},1500);
+    if(k.sms&&tel){
+      var t=k.m==='absent'?'Bonjour, '+qui()+' est '+(fem()?'passée':'passé')+' chez vous sans vous trouver. '+(fem()?'Elle':'Il')+' repassera plus tard dans la tournée.'
+        :'Bonjour, '+qui()+' passera chez vous un peu plus tard dans la tournée.';
+      setTimeout(function(){location.href='sms:'+tel+'?&body='+encodeURIComponent(t)},900);
+    }
+  }
+  /* feuille fermée sans choix : on reprend le guidage vers le patient */
+  function skFin(){if(!SK)return;var p=SK.p;clearInterval(SK.tm);SK=null;setTimeout(function(){navStart(p)},100)}
+
   /* visite faite : la fiche est cochée, puis le patient suivant si l'enchaînement est choisi */
   function navFait(p){
     if(!p)return;var b=list.querySelector('.card[data-id="'+p.id+'"] button[data-act="done"]');if(b)b.click();
+    if(p.ev){var pa=navApres(p);if(pa){setTimeout(function(){navStart(pa)},400);return}}
     if(G.suite){var nx=ordered().filter(nd)[0];if(nx)setTimeout(function(){navStart(nx)},400)}
   }
   function navStart(pt){
@@ -3337,8 +3427,8 @@ dialog.mapd.nuit{background:#131a24}
     return L[0]||null;
   }
   $('navSuiv').addEventListener('click',function(){
-    var nx=navSuivant(nav&&nav.dest);if(!nx)return;
-    if(nav)navStop();setTimeout(function(){navStart(nx)},150);
+    var p=nav&&nav.dest;if(!p||!navSuivant(p))return;
+    navStop();setTimeout(function(){skip(p)},150);
   });
   $('navDone').addEventListener('click',function(){
     var p=nav&&nav.dest;$('mapD').close();if(nav)navStop();navFait(p);

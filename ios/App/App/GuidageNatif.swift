@@ -36,6 +36,10 @@ struct OptionsGuidage {
     var vitesse = true
     var sansAutoroute = false
     var simulation = false
+    /// guidage vers une borne de recharge (arrêt glissé avant le patient)
+    var borne = false
+    /// secondes à ajouter après la borne (charge + trajet jusqu'au patient), pour le SMS
+    var apres: Double = 0
 }
 
 // MARK: - Voix du téléphone
@@ -109,6 +113,8 @@ final class PanneauGuidage: UIView {
     let bVoix = UIButton(type: .system)
     let bEnsemble = UIButton(type: .system)
     let bSuivant = UIButton(type: .system)
+    let bBorne = UIButton(type: .system)
+    let note = UILabel()
     let bRecentrer = UIButton(type: .system)
     let bTel = UIButton(type: .system)
     let bSms = UIButton(type: .system)
@@ -256,9 +262,10 @@ final class PanneauGuidage: UIView {
         rond(bVoix, "speaker.wave.2.fill")
         rond(bEnsemble, "point.topleft.down.curvedto.point.bottomright.up")
         rond(bSuivant, "forward.end.fill")
+        rond(bBorne, "bolt.car")
         rond(bRecentrer, "location.north.fill", fond: Self.bleu, encre: .white)
         bRecentrer.isHidden = true
-        let droite = UIStackView(arrangedSubviews: [bVue, bVoix, bEnsemble, bSuivant, bRecentrer])
+        let droite = UIStackView(arrangedSubviews: [bVue, bVoix, bEnsemble, bBorne, bSuivant, bRecentrer])
         droite.axis = .vertical
         droite.spacing = 10
         droite.translatesAutoresizingMaskIntoConstraints = false
@@ -294,6 +301,18 @@ final class PanneauGuidage: UIView {
         rue.isUserInteractionEnabled = false
         addSubview(rue)
 
+        // message bref (bornes trouvées…)
+        note.translatesAutoresizingMaskIntoConstraints = false
+        note.backgroundColor = UIColor(white: 0.1, alpha: 0.85)
+        note.textColor = .white
+        note.font = .systemFont(ofSize: 14, weight: .semibold)
+        note.textAlignment = .center
+        note.layer.cornerRadius = 15
+        note.clipsToBounds = true
+        note.isHidden = true
+        note.isUserInteractionEnabled = false
+        addSubview(note)
+
         NSLayoutConstraint.activate([
             droite.trailingAnchor.constraint(equalTo: g.trailingAnchor, constant: -12),
             droite.bottomAnchor.constraint(equalTo: bas.topAnchor, constant: -14),
@@ -302,13 +321,28 @@ final class PanneauGuidage: UIView {
             rue.centerXAnchor.constraint(equalTo: g.centerXAnchor),
             rue.bottomAnchor.constraint(equalTo: bas.topAnchor, constant: -16),
             rue.heightAnchor.constraint(equalToConstant: 30),
-            rue.widthAnchor.constraint(lessThanOrEqualTo: g.widthAnchor, constant: -150)
+            rue.widthAnchor.constraint(lessThanOrEqualTo: g.widthAnchor, constant: -150),
+            note.centerXAnchor.constraint(equalTo: g.centerXAnchor),
+            note.bottomAnchor.constraint(equalTo: rue.topAnchor, constant: -10),
+            note.heightAnchor.constraint(equalToConstant: 30),
+            note.widthAnchor.constraint(lessThanOrEqualTo: g.widthAnchor, constant: -150)
         ])
     }
 
     func montrerRue(_ t: String) {
         rue.text = t.isEmpty ? nil : "   \(t)   "
         rue.isHidden = t.isEmpty
+    }
+
+    private var tNote = 0
+    func montrerNote(_ t: String) {
+        tNote += 1
+        let n = tNote
+        note.text = "   \(t)   "
+        note.isHidden = false
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) { [weak self] in
+            if self?.tNote == n { self?.note.isHidden = true }
+        }
     }
 
     func montrerVitesse(_ kmh: Int?) {
@@ -387,7 +421,9 @@ final class Guidage: NSObject, CLLocationManagerDelegate {
         panneau.sous.text = o.simulation ? "Trajet fictif, sans rouler" : ""
         panneau.montrerVue(plat: o.plat)
         panneau.montrerVoix(voixOn)
-        panneau.bSuivant.isHidden = !o.suivant
+        panneau.bSuivant.isHidden = !o.suivant || o.borne
+        panneau.bBorne.isHidden = o.borne
+        carte.surRepere = { [weak self] id in self?.toucheRepere(id) ?? false }
         let tel = !o.tel.isEmpty
         panneau.bTel.alpha = tel ? 1 : 0.4
         panneau.bSms.alpha = tel ? 1 : 0.4
@@ -422,7 +458,7 @@ final class Guidage: NSObject, CLLocationManagerDelegate {
     }
 
     /// Arrête tout ; `etat` est renvoyé à la page (stop, fait, suivant) sauf si c'est elle qui a demandé l'arrêt.
-    func arreter(etat: String?) {
+    func arreter(etat: String?, extra: [String: Any] = [:]) {
         guard !arrete else { return }
         arrete = true
         gps.stopUpdatingLocation()
@@ -432,6 +468,8 @@ final class Guidage: NSObject, CLLocationManagerDelegate {
         voix.taire()
         UIApplication.shared.isIdleTimerDisabled = false
         carte.surGeste = nil
+        carte.surRepere = nil
+        carte.retirer(bornes.indices.map { "borne-\($0)" })
         carte.suivre(actif: false, plat: nil, nord: nil, marges: .zero, fleche: false)
         for id in ["g-halo", "g-bord", "g-trajet", "g-fait"] {
             carte.ligne(id: id, points: [], couleur: nil, largeur: nil, opacite: nil)
@@ -441,7 +479,11 @@ final class Guidage: NSObject, CLLocationManagerDelegate {
         carte.viser(centre: nil, zoom: nil, cap: 0, inclinaison: 0, marges: .zero, duree: 0)
         (panneau.superview as? WebCarte)?.panneau = nil
         panneau.removeFromSuperview()
-        if let e = etat { plugin?.notifyListeners("guidage", data: ["etat": e, "id": o.id]) }
+        if let e = etat {
+            var d: [String: Any] = ["etat": e, "id": o.id]
+            for (k, v) in extra { d[k] = v }
+            plugin?.notifyListeners("guidage", data: d)
+        }
     }
 
     // MARK: Boutons
@@ -456,6 +498,108 @@ final class Guidage: NSObject, CLLocationManagerDelegate {
         panneau.bRecentrer.addTarget(self, action: #selector(toucheRecentrer), for: .touchUpInside)
         panneau.bTel.addTarget(self, action: #selector(toucheTel), for: .touchUpInside)
         panneau.bSms.addTarget(self, action: #selector(toucheSms), for: .touchUpInside)
+        panneau.bBorne.addTarget(self, action: #selector(toucheBorne), for: .touchUpInside)
+    }
+
+    // MARK: Bornes de recharge (base de lieux d'Apple)
+
+    private var bornes: [MKMapItem] = []
+    private var cherche = false
+
+    /// Montre les bornes proches de la position, du milieu du trajet et de l'arrivée ; un second appui les cache.
+    @objc private func toucheBorne() {
+        if !bornes.isEmpty {
+            carte.retirer(bornes.indices.map { "borne-\($0)" })
+            bornes = []
+            panneau.bBorne.tintColor = .label
+            recentrer()
+            return
+        }
+        guard !cherche else { return }
+        let ici = derniere?.coordinate ?? simDepart ?? o.dest
+        var pts = [ici, o.dest]
+        if coords.count > 2, long > 6000 {
+            let a = derniere.map { projeter($0.coordinate).al } ?? 0
+            if let m = point(al: a + (long - a) / 2) { pts.append(m) }
+        }
+        cherche = true
+        panneau.montrerNote("Recherche des bornes…")
+        CarteNativePlugin.chercherBornes(autour: pts, rayon: 3000) { [weak self] l in
+            guard let s = self, !s.arrete else { return }
+            s.cherche = false
+            let pos = CLLocation(latitude: ici.latitude, longitude: ici.longitude)
+            let dest = CLLocation(latitude: s.o.dest.latitude, longitude: s.o.dest.longitude)
+            func detour(_ it: MKMapItem) -> Double {
+                let b = CLLocation(latitude: it.placemark.coordinate.latitude, longitude: it.placemark.coordinate.longitude)
+                return pos.distance(from: b) + b.distance(from: dest) - pos.distance(from: dest)
+            }
+            s.bornes = Array(l.sorted { detour($0) < detour($1) }.prefix(8))
+            guard !s.bornes.isEmpty else {
+                s.panneau.montrerNote("Aucune borne trouvée près du trajet")
+                return
+            }
+            for (i, it) in s.bornes.enumerated() {
+                s.carte.repere(id: "borne-\(i)", coord: it.placemark.coordinate, genre: "borne", texte: "", rotation: nil, visible: true, cliquable: true)
+            }
+            s.panneau.bBorne.tintColor = PanneauGuidage.vert
+            s.panneau.montrerNote(s.bornes.count == 1 ? "1 borne : touchez-la" : "\(s.bornes.count) bornes : touchez-en une")
+            s.suivi = false
+            s.tGeste = Date()
+            s.panneau.bRecentrer.isHidden = false
+            s.carte.cadrer(s.bornes.map { $0.placemark.coordinate } + [ici, s.o.dest],
+                           marges: UIEdgeInsets(top: 210, left: 70, bottom: 230, right: 80), unSeul: false, duree: 1)
+        }
+    }
+
+    /// Point du tracé à une distance donnée depuis le départ.
+    private func point(al: Double) -> CLLocationCoordinate2D? {
+        guard coords.count > 1 else { return nil }
+        for i in 1..<coords.count where cum[i] >= al { return coords[i] }
+        return coords.last
+    }
+
+    /// Touche d'une borne : durée de l'arrêt, puis la page glisse l'arrêt avant le patient et relance le guidage.
+    private func toucheRepere(_ id: String) -> Bool {
+        guard id.hasPrefix("borne-"), let i = Int(id.dropFirst(6)), i < bornes.count else { return false }
+        let it = bornes[i]
+        let c = it.placemark.coordinate
+        let ici = derniere?.coordinate ?? o.dest
+        let km = CLLocation(latitude: ici.latitude, longitude: ici.longitude).distance(from: CLLocation(latitude: c.latitude, longitude: c.longitude)) / 1000
+        let nom = it.name ?? "Borne de recharge"
+        let a = UIAlertController(title: nom, message: String(format: "À %.1f km. Combien de temps pour recharger ?", km).replacingOccurrences(of: ".", with: ","), preferredStyle: .actionSheet)
+        for m in [15, 30, 45] {
+            a.addAction(UIAlertAction(title: "Arrêt de \(m) min", style: .default) { [weak self] _ in self?.choisirBorne(it, minutes: m) })
+        }
+        a.addAction(UIAlertAction(title: "Annuler", style: .cancel))
+        if let p = a.popoverPresentationController { p.sourceView = panneau; p.sourceRect = CGRect(x: panneau.bounds.midX, y: panneau.bounds.midY, width: 1, height: 1) }
+        plugin?.bridge?.viewController?.present(a, animated: true)
+        return true
+    }
+
+    private func choisirBorne(_ it: MKMapItem, minutes: Int) {
+        let c = it.placemark.coordinate
+        let nom = it.name ?? "Borne de recharge"
+        let ici = derniere?.coordinate ?? o.dest
+        // heure d'arrivée estimée chez le patient : vers la borne, charge, puis borne → patient (à vol d'oiseau × 1,3, 40 km/h)
+        let pos = CLLocation(latitude: ici.latitude, longitude: ici.longitude), b = CLLocation(latitude: c.latitude, longitude: c.longitude)
+        let dest = CLLocation(latitude: o.dest.latitude, longitude: o.dest.longitude)
+        let route = (pos.distance(from: b) + b.distance(from: dest)) * 1.3 / 11.1
+        let arrivee = Date().addingTimeInterval(route + Double(minutes) * 60)
+        let tel = o.tel, qui = o.qui, fem = o.fem
+        arreter(etat: "borne", extra: ["nom": nom, "lat": c.latitude, "lon": c.longitude, "charge": minutes])
+        guard !tel.isEmpty, let vc = plugin?.bridge?.viewController else { return }
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "fr_BE")
+        f.dateFormat = "H 'h' mm"
+        let arr = Date(timeIntervalSince1970: (arrivee.timeIntervalSince1970 / 300).rounded(.up) * 300)
+        let texte = "Bonjour, \(qui) fait un arrêt pour recharger sa voiture. \(fem ? "Elle" : "Il") arrivera chez vous vers \(f.string(from: arr))."
+        let q = UIAlertController(title: "Prévenir le patient ?", message: texte, preferredStyle: .alert)
+        q.addAction(UIAlertAction(title: "Non", style: .cancel))
+        q.addAction(UIAlertAction(title: "Envoyer un SMS", style: .default) { _ in
+            let corps = texte.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
+            if let u = URL(string: "sms:\(tel)&body=\(corps)") { UIApplication.shared.open(u) }
+        })
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { vc.present(q, animated: true) }
     }
 
     @objc private func toucheStop() { arreter(etat: "stop") }
@@ -508,14 +652,15 @@ final class Guidage: NSObject, CLLocationManagerDelegate {
 
     @objc private func toucheSms() {
         guard !o.tel.isEmpty else { return }
-        let t = fini ? "Bonjour, \(o.qui) est \(o.fem ? "arrivée" : "arrivé") devant chez vous."
+        let t = o.borne ? "Bonjour, \(o.qui) fait un arrêt pour recharger sa voiture et arrivera chez vous dans environ \(minutesSms()) minutes."
+            : fini ? "Bonjour, \(o.qui) est \(o.fem ? "arrivée" : "arrivé") devant chez vous."
             : "Bonjour, \(o.qui) arrive chez vous dans environ \(minutesSms()) minutes."
         let corps = t.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
         if let u = URL(string: "sms:\(o.tel)&body=\(corps)") { UIApplication.shared.open(u) }
     }
 
     private func minutesSms() -> Int {
-        let s = restant().temps
+        let s = restant().temps + (o.borne ? o.apres : 0)
         return max(5, Int((s / 300).rounded()) * 5)
     }
 
@@ -675,6 +820,8 @@ final class Guidage: NSObject, CLLocationManagerDelegate {
         panneau.fait.isHidden = !o.peutFaire
         panneau.bRecentrer.isHidden = true
         panneau.bEnsemble.isHidden = true
+        panneau.bBorne.isHidden = true
+        if o.borne { panneau.fait.setTitle("Recharge finie", for: .normal) }
         carte.suivre(actif: false, plat: nil, nord: nil, marges: nil, fleche: nil)
         carte.viser(centre: o.dest, zoom: 17, cap: nil, inclinaison: 50,
                     marges: UIEdgeInsets(top: 160, left: 0, bottom: 200, right: 0), duree: 0.9)
