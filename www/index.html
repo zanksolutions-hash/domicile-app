@@ -511,7 +511,7 @@ dialog.mapd.nuit{background:#131a24}
 </style>
 </head>
 <body class="locked">
-<div class="splash" id="splash" aria-hidden="true"><p class="sp-word"><i class="sp-l">D</i><svg id="spS" viewBox="16 16 68 69"><path class="sp-plan" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><path class="sp-route" id="spR" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><circle class="sp-dep" cx="66" cy="26" r="7"/><g class="sp-dest"><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></g><circle class="sp-car" id="spC" cx="73" cy="30" r="4.2"/></svg><i class="sp-l">micile</i></p><p class="sp-pied">version 1.24.4<br>by Zank Solutions</p></div>
+<div class="splash" id="splash" aria-hidden="true"><p class="sp-word"><i class="sp-l">D</i><svg id="spS" viewBox="16 16 68 69"><path class="sp-plan" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><path class="sp-route" id="spR" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><circle class="sp-dep" cx="66" cy="26" r="7"/><g class="sp-dest"><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></g><circle class="sp-car" id="spC" cx="73" cy="30" r="4.2"/></svg><i class="sp-l">micile</i></p><p class="sp-pied">version 1.25.0<br>by Zank Solutions</p></div>
 <script>(function(){var place,s=document.getElementById('splash'),g=document.getElementById('spS'),r=document.getElementById('spR'),c=document.getElementById('spC'),L=r.getTotalLength(),t0=0,D=1100,place=function(){if(s.classList.contains('mot'))return;g.style.transition='none';g.style.transform='none';var b=g.getBoundingClientRect(),w=s.getBoundingClientRect(),z=Math.min(3.99,w.width*.418/b.width);g.style.transform='translate('+(w.left+w.width/2-b.left-b.width/2)+'px,'+(w.top+w.height*.46-b.top-b.height/2)+'px) scale('+z+')';g.getBoundingClientRect();g.style.transition=''};place();if(document.fonts)document.fonts.ready.then(place);var fin=function(){s.classList.add('out');setTimeout(function(){s.remove()},420)},pose=function(){s.classList.add('fait');setTimeout(function(){s.classList.add('mot')},380);setTimeout(fin,1900)};if(matchMedia('(prefers-reduced-motion: reduce)').matches){s.classList.add('fait','mot','net');return setTimeout(fin,700)}r.style.strokeDasharray=L;r.style.strokeDashoffset=-L;function f(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,p=r.getPointAtLength(L*(1-e));r.style.strokeDashoffset=-L*(1-e);c.setAttribute('cx',p.x);c.setAttribute('cy',p.y);if(k<1)requestAnimationFrame(f);else pose()}setTimeout(function(){requestAnimationFrame(f)},250)})()</script>
 <div class="auth" id="auth" hidden>
   <div class="auth-in">
@@ -821,7 +821,7 @@ dialog.mapd.nuit{background:#131a24}
 
     <div class="danger"><button class="link" type="button" id="syDelAcc">Supprimer mon compte</button></div>
     <p class="hint" style="text-align:center">Version bêta : import d'une liste, carte et guidage intégré en test. La version habituelle reste disponible <a href="../tournee/" style="color:inherit">à son adresse</a>.</p>
-    <p class="ver"><span class="logo xs" aria-hidden="true"><i class="ld">D</i><svg viewBox="16 16 68 69"><path d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="66" cy="26" r="7" fill="#f4f4f2" stroke="currentColor" stroke-width="4.5"/><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></svg>micile</span>Domicile bêta · version 1.24.4</p>
+    <p class="ver"><span class="logo xs" aria-hidden="true"><i class="ld">D</i><svg viewBox="16 16 68 69"><path d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="66" cy="26" r="7" fill="#f4f4f2" stroke="currentColor" stroke-width="4.5"/><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></svg>micile</span>Domicile bêta · version 1.25.0</p>
   </section>
 
   <dialog class="sheet" id="goSheet" aria-labelledby="goT">
@@ -1135,8 +1135,17 @@ dialog.mapd.nuit{background:#131a24}
   }
   /* CarPlay (appli iPhone) : la tournée restante est envoyée à l'écran de la voiture ; « Visite faite » y revient */
   var CAR=null,carDer='';
-  function carPlug(){var C=window.Capacitor;if(CAR||!C||!C.isNativePlatform||!C.isNativePlatform()||C.getPlatform()!=='ios'||!C.registerPlugin)return CAR;
-    CAR=C.registerPlugin('CarPlayTournee');
+  /* modules ajoutés par l'appli iPhone : ils sont enregistrés après le chargement de la page, donc absents des en-têtes
+     de Capacitor (registerPlugin les croit « non disponibles ») ; on passe directement par le pont natif */
+  function natif(nom,meth){
+    var C=window.Capacitor,o={};
+    meth.forEach(function(m){o[m]=function(a){return C.nativePromise(nom,m,a||{})}});
+    o.addListener=function(ev,f){try{C.nativeCallback(nom,'addListener',{eventName:ev},function(d){f(d)});return Promise.resolve()}catch(e){return Promise.reject(e)}};
+    return o;
+  }
+  function natifIos(){var C=window.Capacitor;return !!(C&&C.isNativePlatform&&C.isNativePlatform()&&C.getPlatform()==='ios'&&C.nativePromise&&C.nativeCallback)}
+  function carPlug(){if(CAR||!natifIos())return CAR;
+    CAR=natif('CarPlayTournee',['maj']);
     CAR.addListener('visite',function(e){var c=e&&e.id&&list.querySelector('.card[data-id="'+e.id+'"] button[data-act="done"]'),p=S.patients.find(function(x){return x.id===e.id});if(c&&p&&!p.done)c.click()}).catch(function(){});
     CAR.addListener('urgent',function(e){var c=e&&e.id&&list.querySelector('.card[data-id="'+e.id+'"] button[data-act="urg"]');if(c)c.click()}).catch(function(){});
     return CAR}
@@ -2443,7 +2452,7 @@ dialog.mapd.nuit{background:#131a24}
   var NV=null;
   function nvPlug(){
     if(NV!==null)return NV;NV=false;
-    try{var C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform()&&C.getPlatform()==='ios'&&C.registerPlugin)NV=C.registerPlugin('CarteNative')}catch(e){NV=false}
+    try{if(natifIos())NV=natif('CarteNative',['afficher','camera','cadrer','ligne','repere','retirer','effacer','zones','style'])}catch(e){NV=false}
     return NV;
   }
   /* le script Apple se télécharge dès l'ouverture, même avant la connexion ; l'initialisation suit dès qu'on est connecté */
@@ -2451,7 +2460,7 @@ dialog.mapd.nuit{background:#131a24}
   var mapPre=false;
   function mapPrecharger(){if(nvPlug()||mapPre||!Y||!Y.session||navigator.onLine===false)return;mapPre=true;mkPret().catch(function(){})}
   /* adaptateur de la carte native : même interface que celui de MapKit JS (imitation de MapLibre) */
-  /* relevé de contrôle (bêta 1.24.4) : derniers évènements de la carte, affichés pendant le guidage */
+  /* relevé de contrôle (bêta 1.25.0) : derniers évènements de la carte, affichés pendant le guidage */
   window.DBG={l:[],cam:'',f:null,on:false};try{DBG.on=localStorage.getItem('domicile-beta-dbg')==='1'}catch(e){}
   window.dbgShow=function(){if(!DBG.on)return;var e=document.getElementById('dbg');if(!e){e=document.createElement('pre');e.id='dbg';e.style.cssText='position:fixed;left:8px;top:calc(env(safe-area-inset-top) + 150px);z-index:99;margin:0;padding:6px 8px;border-radius:8px;background:rgba(0,0,0,.72);color:#fff;font:11px/1.35 ui-monospace,monospace;pointer-events:none;max-width:70vw;white-space:pre-wrap;visibility:visible';var m=document.getElementById('mapD');(m||document.body).appendChild(e)}e.textContent='suivi '+(DBG.f?'oui':'non')+'\n'+DBG.cam+'\n'+DBG.l.join('\n')};
   window.dbg=function(t){DBG.l.push(new Date().toTimeString().slice(3,8)+' '+t);if(DBG.l.length>7)DBG.l.shift();try{dbgShow()}catch(e){}};
@@ -2590,7 +2599,11 @@ dialog.mapd.nuit{background:#131a24}
         isRotationEnabled:true,colorScheme:/dark/.test(o.style||'')?CH.Dark:CH.Light});
       this.H=el.clientHeight||700;this.W=el.clientWidth||400;this.pad={top:0,right:0,bottom:0,left:0};this.src={};this.ev={};this.une={};this.mk=[];
       if(o.center)this.m.setRegionAnimated(new K.CoordinateRegion(C(o.center),new K.CoordinateSpan(.8,1.2)),false);
-      ['scroll-start','zoom-start','rotation-start'].forEach(function(t){me.m.addEventListener(t,function(){me.fire('dragstart')})});
+      /* MapKit JS signale aussi les mouvements faits par le programme : seul un doigt posé sur la carte compte */
+      this.doigt=0;
+      ['touchstart','pointerdown'].forEach(function(t){el.addEventListener(t,function(){me.doigt=Date.now()},{capture:true,passive:true})});
+      ['touchend','touchcancel','pointerup','pointercancel'].forEach(function(t){el.addEventListener(t,function(){setTimeout(function(){me.doigt=0},400)},{capture:true,passive:true})});
+      ['scroll-start','zoom-start','rotation-start'].forEach(function(t){me.m.addEventListener(t,function(){if(me.doigt)me.fire('dragstart')})});
       this.m.addEventListener('rotation-end',function(){me.mk.forEach(function(x){x.tourne()})});
     }
     Carte.prototype.fire=function(t){(this.ev[t]||[]).forEach(function(f){f()});var u=this.une[t]||[];this.une[t]=[];u.forEach(function(f){f()})};
