@@ -511,7 +511,7 @@ dialog.mapd.nuit{background:#131a24}
 </style>
 </head>
 <body class="locked">
-<div class="splash" id="splash" aria-hidden="true"><p class="sp-word"><i class="sp-l">D</i><svg id="spS" viewBox="16 16 68 69"><path class="sp-plan" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><path class="sp-route" id="spR" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><circle class="sp-dep" cx="66" cy="26" r="7"/><g class="sp-dest"><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></g><circle class="sp-car" id="spC" cx="73" cy="30" r="4.2"/></svg><i class="sp-l">micile</i></p><p class="sp-pied">version 1.23.5<br>by Zank Solutions</p></div>
+<div class="splash" id="splash" aria-hidden="true"><p class="sp-word"><i class="sp-l">D</i><svg id="spS" viewBox="16 16 68 69"><path class="sp-plan" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><path class="sp-route" id="spR" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><circle class="sp-dep" cx="66" cy="26" r="7"/><g class="sp-dest"><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></g><circle class="sp-car" id="spC" cx="73" cy="30" r="4.2"/></svg><i class="sp-l">micile</i></p><p class="sp-pied">version 1.24.0<br>by Zank Solutions</p></div>
 <script>(function(){var place,s=document.getElementById('splash'),g=document.getElementById('spS'),r=document.getElementById('spR'),c=document.getElementById('spC'),L=r.getTotalLength(),t0=0,D=1100,place=function(){if(s.classList.contains('mot'))return;g.style.transition='none';g.style.transform='none';var b=g.getBoundingClientRect(),w=s.getBoundingClientRect(),z=Math.min(3.99,w.width*.418/b.width);g.style.transform='translate('+(w.left+w.width/2-b.left-b.width/2)+'px,'+(w.top+w.height*.46-b.top-b.height/2)+'px) scale('+z+')';g.getBoundingClientRect();g.style.transition=''};place();if(document.fonts)document.fonts.ready.then(place);var fin=function(){s.classList.add('out');setTimeout(function(){s.remove()},420)},pose=function(){s.classList.add('fait');setTimeout(function(){s.classList.add('mot')},380);setTimeout(fin,1900)};if(matchMedia('(prefers-reduced-motion: reduce)').matches){s.classList.add('fait','mot','net');return setTimeout(fin,700)}r.style.strokeDasharray=L;r.style.strokeDashoffset=-L;function f(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,p=r.getPointAtLength(L*(1-e));r.style.strokeDashoffset=-L*(1-e);c.setAttribute('cx',p.x);c.setAttribute('cy',p.y);if(k<1)requestAnimationFrame(f);else pose()}setTimeout(function(){requestAnimationFrame(f)},250)})()</script>
 <div class="auth" id="auth" hidden>
   <div class="auth-in">
@@ -821,7 +821,7 @@ dialog.mapd.nuit{background:#131a24}
 
     <div class="danger"><button class="link" type="button" id="syDelAcc">Supprimer mon compte</button></div>
     <p class="hint" style="text-align:center">Version bêta : import d'une liste, carte et guidage intégré en test. La version habituelle reste disponible <a href="../tournee/" style="color:inherit">à son adresse</a>.</p>
-    <p class="ver"><span class="logo xs" aria-hidden="true"><i class="ld">D</i><svg viewBox="16 16 68 69"><path d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="66" cy="26" r="7" fill="#f4f4f2" stroke="currentColor" stroke-width="4.5"/><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></svg>micile</span>Domicile bêta · version 1.23.5</p>
+    <p class="ver"><span class="logo xs" aria-hidden="true"><i class="ld">D</i><svg viewBox="16 16 68 69"><path d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="66" cy="26" r="7" fill="#f4f4f2" stroke="currentColor" stroke-width="4.5"/><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></svg>micile</span>Domicile bêta · version 1.24.0</p>
   </section>
 
   <dialog class="sheet" id="goSheet" aria-labelledby="goT">
@@ -909,6 +909,7 @@ dialog.mapd.nuit{background:#131a24}
       <button type="button" id="navVue" aria-label="Changer la vue"><b>3D</b></button>
       <button type="button" id="navV"></button>
       <button type="button" id="navOv" aria-label="Voir tout le trajet"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.500"/><circle cx="18" cy="6" r="2.500"/><path d="M8.500 18H14a3.500 3.500 0 0 0 0-7h-4a3.500 3.500 0 0 1 0-7h5.500"/></svg></button>
+      <button type="button" id="navNx" aria-label="Patient suivant" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5l9 7-9 7z" fill="currentColor"/><path d="M18 5v14"/></svg></button>
       <button type="button" id="navRe" aria-label="Recentrer sur ma position" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500l6.500 16-6.500-3.800-6.500 3.800z"/></svg></button>
     </div>
     <div class="navcom" id="navCom" hidden><a id="navTel" aria-label="Appeler le patient"></a><a id="navSms" aria-label="Prévenir le patient par SMS"></a></div>
@@ -2450,7 +2451,7 @@ dialog.mapd.nuit{background:#131a24}
   var mapPre=false;
   function mapPrecharger(){if(nvPlug()||mapPre||!Y||!Y.session||navigator.onLine===false)return;mapPre=true;mkPret().catch(function(){})}
   /* adaptateur de la carte native : même interface que celui de MapKit JS (imitation de MapLibre) */
-  /* relevé de contrôle (bêta 1.23.5) : derniers évènements de la carte, affichés pendant le guidage */
+  /* relevé de contrôle (bêta 1.24.0) : derniers évènements de la carte, affichés pendant le guidage */
   window.DBG={l:[],cam:'',f:null};
   window.dbgShow=function(){var e=document.getElementById('dbg');if(!e){e=document.createElement('pre');e.id='dbg';e.style.cssText='position:fixed;left:8px;top:calc(env(safe-area-inset-top) + 150px);z-index:99;margin:0;padding:6px 8px;border-radius:8px;background:rgba(0,0,0,.72);color:#fff;font:11px/1.35 ui-monospace,monospace;pointer-events:none;max-width:70vw;white-space:pre-wrap;visibility:visible';var m=document.getElementById('mapD');(m||document.body).appendChild(e)}e.textContent='suivi '+(DBG.f?'oui':'non')+'\n'+DBG.cam+'\n'+DBG.l.join('\n')};
   window.dbg=function(t){DBG.l.push(new Date().toTimeString().slice(3,8)+' '+t);if(DBG.l.length>7)DBG.l.shift();try{dbgShow()}catch(e){}};
@@ -3120,7 +3121,7 @@ dialog.mapd.nuit{background:#131a24}
     d.classList.add('guide');d.classList.remove('fin');
     navTop('Recherche de votre position…','','');
     $('navEta').textContent='Guidage';$('navSub').textContent='';$('navTo').textContent='';$('navQui').textContent=pt.name&&!pt.ev&&G.nom==='masque'?navNom(pt):'Vers '+navNom(pt).replace(/^Borne/,'la borne');
-    $('navRe').hidden=true;$('navDone').hidden=true;$('navSp').hidden=true;$('navV').hidden=!(window.speechSynthesis||window.Worker);vxDebloque();$('navStop').textContent='Arrêter';navVoix();$('navBar').hidden=false;$('navSide').hidden=false;
+    $('navRe').hidden=true;$('navNx').hidden=!navSuivant(pt);$('navDone').hidden=true;$('navSp').hidden=true;$('navV').hidden=!(window.speechSynthesis||window.Worker);vxDebloque();$('navStop').textContent='Arrêter';navVoix();$('navBar').hidden=false;$('navSide').hidden=false;
     n.tel=pt.ev?'':((bk(pt)||{}).phone||'').replace(/[^\d+]/g,'');
     $('navCom').hidden=false;$('navCom').classList.toggle('off',!n.tel);
     $('navTel').innerHTML=ICON.tel;$('navSms').innerHTML=ICON.sms;
@@ -3167,6 +3168,16 @@ dialog.mapd.nuit{background:#131a24}
   $('navV').addEventListener('click',function(){
     var on=!voixOn();G.voix=on?'tout':'non';gSave();
     navVoix();if(on){vxDebloque();dire('Voix activée')}else taire();
+  });
+  /* patient suivant : le prochain patient non vu après la destination actuelle, dans l'ordre de la tournée */
+  function navSuivant(cur){
+    var L=ordered().filter(function(x){return nd(x)&&!x.ev&&x.lat!=null}),i=cur?L.indexOf(cur):-1;
+    L=L.slice(i+1).concat(L.slice(0,Math.max(0,i))).filter(function(x){return x!==cur});
+    return L[0]||null;
+  }
+  $('navNx').addEventListener('click',function(){
+    var nx=navSuivant(nav&&nav.dest);if(!nx)return;
+    if(nav)navStop();setTimeout(function(){navStart(nx)},150);
   });
   $('navDone').addEventListener('click',function(){
     var p=nav&&nav.dest;$('mapD').close();if(nav)navStop();if(!p)return;
