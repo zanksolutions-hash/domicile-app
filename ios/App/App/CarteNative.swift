@@ -489,7 +489,8 @@ public class CarteNativePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "zones", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "style", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "suivre", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "position", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "position", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "itineraire", returnType: CAPPluginReturnPromise)
     ]
 
     private var vue: CarteNativeVue?
@@ -599,6 +600,62 @@ public class CarteNativePlugin: CAPPlugin, CAPBridgedPlugin {
         DispatchQueue.main.async {
             self.carte()?.position(c, cap: cap, vitesse: v, duree: d / 1000)
             call.resolve()
+        }
+    }
+
+    /// Itinéraire en voiture calculé par Apple (MKDirections) : tracé, consignes en français et angle de chaque virage.
+    /// Seules des coordonnées partent vers Apple, jamais un nom de patient.
+    @objc func itineraire(_ call: CAPPluginCall) {
+        guard let de = Self.coord(call.options["de"]), let vers = Self.coord(call.options["vers"]) else { return call.reject("points manquants") }
+        let sansAutoroute = call.getBool("sansAutoroute") ?? false
+        let req = MKDirections.Request()
+        req.source = MKMapItem(placemark: MKPlacemark(coordinate: de))
+        req.destination = MKMapItem(placemark: MKPlacemark(coordinate: vers))
+        req.transportType = .automobile
+        req.requestsAlternateRoutes = false
+        if #available(iOS 16.0, *), sansAutoroute { req.highwayPreference = .avoid }
+        DispatchQueue.main.async {
+            MKDirections(request: req).calculate { rep, err in
+                guard let r = rep?.routes.first else { return call.reject(err?.localizedDescription ?? "aucun itinéraire") }
+                func pts(_ p: MKPolyline) -> [CLLocationCoordinate2D] {
+                    var c = [CLLocationCoordinate2D](repeating: kCLLocationCoordinate2DInvalid, count: p.pointCount)
+                    p.getCoordinates(&c, range: NSRange(location: 0, length: p.pointCount))
+                    return c
+                }
+                func cap(_ a: CLLocationCoordinate2D, _ b: CLLocationCoordinate2D) -> Double {
+                    let x = (b.longitude - a.longitude) * cos(a.latitude * .pi / 180), y = b.latitude - a.latitude
+                    return atan2(x, y) * 180 / .pi
+                }
+                /// point situé à `m` mètres du début (m > 0) ou de la fin (m < 0) d'une suite de points
+                func aDist(_ c: [CLLocationCoordinate2D], _ m: Double) -> CLLocationCoordinate2D? {
+                    guard c.count >= 2 else { return nil }
+                    let l = m >= 0 ? c : Array(c.reversed())
+                    var reste = abs(m)
+                    for i in 1..<l.count {
+                        let d = MKMapPoint(l[i - 1]).distance(to: MKMapPoint(l[i]))
+                        if d >= reste { return l[i] }
+                        reste -= d
+                    }
+                    return l.last
+                }
+                var etapes: [[String: Any]] = []
+                var avant: [CLLocationCoordinate2D] = []
+                for st in r.steps {
+                    let c = pts(st.polyline)
+                    var e: [String: Any] = ["distance": st.distance, "txt": st.instructions]
+                    // angle du virage au début de l'étape : cap en sortie moins cap en entrée (positif = à droite)
+                    if let a = aDist(avant, -20), let b = avant.last, let s0 = c.first, let s1 = aDist(c, 20) {
+                        var d = cap(s0, s1) - cap(a, b)
+                        while d > 180 { d -= 360 }
+                        while d < -180 { d += 360 }
+                        e["angle"] = d
+                    }
+                    etapes.append(e)
+                    if c.count >= 2 { avant = c }
+                }
+                let tout = pts(r.polyline).map { [$0.longitude, $0.latitude] }
+                call.resolve(["coords": tout, "distance": r.distance, "duree": r.expectedTravelTime, "etapes": etapes])
+            }
         }
     }
 
