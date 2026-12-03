@@ -512,7 +512,7 @@ dialog.mapd.nuit{background:#131a24}
 </style>
 </head>
 <body class="locked">
-<div class="splash" id="splash" aria-hidden="true"><p class="sp-word"><i class="sp-l">D</i><svg id="spS" viewBox="16 16 68 69"><path class="sp-plan" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><path class="sp-route" id="spR" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><circle class="sp-dep" cx="66" cy="26" r="7"/><g class="sp-dest"><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></g><circle class="sp-car" id="spC" cx="73" cy="30" r="4.2"/></svg><i class="sp-l">micile</i></p><p class="sp-pied">version 1.28.0<br>by Zank Solutions</p></div>
+<div class="splash" id="splash" aria-hidden="true"><p class="sp-word"><i class="sp-l">D</i><svg id="spS" viewBox="16 16 68 69"><path class="sp-plan" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><path class="sp-route" id="spR" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><circle class="sp-dep" cx="66" cy="26" r="7"/><g class="sp-dest"><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></g><circle class="sp-car" id="spC" cx="73" cy="30" r="4.2"/></svg><i class="sp-l">micile</i></p><p class="sp-pied">version 1.29.0<br>by Zank Solutions</p></div>
 <script>(function(){var place,s=document.getElementById('splash'),g=document.getElementById('spS'),r=document.getElementById('spR'),c=document.getElementById('spC'),L=r.getTotalLength(),t0=0,D=1100,place=function(){if(s.classList.contains('mot'))return;g.style.transition='none';g.style.transform='none';var b=g.getBoundingClientRect(),w=s.getBoundingClientRect(),z=Math.min(3.99,w.width*.418/b.width);g.style.transform='translate('+(w.left+w.width/2-b.left-b.width/2)+'px,'+(w.top+w.height*.46-b.top-b.height/2)+'px) scale('+z+')';g.getBoundingClientRect();g.style.transition=''};place();if(document.fonts)document.fonts.ready.then(place);var fin=function(){s.classList.add('out');setTimeout(function(){s.remove()},420)},pose=function(){s.classList.add('fait');setTimeout(function(){s.classList.add('mot')},380);setTimeout(fin,1900)};if(matchMedia('(prefers-reduced-motion: reduce)').matches){s.classList.add('fait','mot','net');return setTimeout(fin,700)}r.style.strokeDasharray=L;r.style.strokeDashoffset=-L;function f(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,p=r.getPointAtLength(L*(1-e));r.style.strokeDashoffset=-L*(1-e);c.setAttribute('cx',p.x);c.setAttribute('cy',p.y);if(k<1)requestAnimationFrame(f);else pose()}setTimeout(function(){requestAnimationFrame(f)},250)})()</script>
 <div class="auth" id="auth" hidden>
   <div class="auth-in">
@@ -685,7 +685,7 @@ dialog.mapd.nuit{background:#131a24}
       <button class="pill wide" type="submit" id="addBtn">Enregistrer</button>
     </form>
     <button class="link" type="button" id="delBook" hidden>Supprimer du carnet</button>
-    <p class="priv">Vos fiches sont chiffrées sur ce téléphone avant d'être synchronisées : le serveur de Domicile ne peut pas les lire. Pour localiser une adresse, seule l'adresse est envoyée à OpenStreetMap (Nominatim) et à Photon (Komoot). Pour les trajets, seules des coordonnées sont envoyées : à Apple pour le guidage dans l'appli iPhone, au service OSRM pour les distances et l'ordre de la tournée. La carte vient d'Apple Plans : seule la zone affichée lui est demandée. Ne notez aucune information médicale.</p>
+    <p class="priv">Vos fiches sont chiffrées sur ce téléphone avant d'être synchronisées : le serveur de Domicile ne peut pas les lire. Pour localiser une adresse, seule l'adresse est envoyée à OpenStreetMap (Nominatim) et à Photon (Komoot). Pour les trajets, seules des coordonnées sont envoyées : à Apple pour les distances, l'ordre de la tournée et le guidage dans l'appli iPhone, et au service OSRM si Apple ne répond pas. La carte vient d'Apple Plans : seule la zone affichée lui est demandée. Ne notez aucune information médicale.</p>
   </section>
 
   <section class="view" data-view="set" hidden>
@@ -1227,8 +1227,8 @@ dialog.mapd.nuit{background:#131a24}
     if(!todo.length||!S.pos||expire())return Promise.resolve();
     var home=retPt()?[retPt()]:[],pts=[S.pos].concat(todo,home);
     var url=OSRM+pts.map(function(p){return(+p.lon).toFixed(6)+','+(+p.lat).toFixed(6)}).join(';')+'?annotations=distance,duration';
-    return fetch(url).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
-      if(j.code!=='Ok')throw 0;
+    var osrm=function(){return fetch(url).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){if(j.code!=='Ok')throw 0;return j})};
+    return mkMatrice(pts).then(function(m){return{distances:m.d,durations:m.t}},osrm).then(function(j){
       todo.forEach(function(p,i){
         var d=j.distances[0][i+1],t=j.durations[0][i+1];
         p.dist=d==null?null:d;p.dur=t==null?null:t;p.unroutable=d==null;
@@ -1244,6 +1244,35 @@ dialog.mapd.nuit{background:#131a24}
       save();
       return(hors?'Pas de réseau':'Le calcul par la route ne répond pas')+' : ordre et distances estimés à vol d\'oiseau. Recalculez plus tard pour les trajets réels.';
     });
+  }
+  /* matrice par Apple (MapKit JS, 10 destinations par demande, trafic compris) : seules des coordonnées partent chez Apple.
+     Réservé aux soignants connectés (jeton du serveur) ; en cas d'échec ou de quota atteint, OSRM prend le relais. */
+  function mkMatrice(pts){
+    if(!Y||!Y.session||navigator.onLine===false||pts.length>40)return Promise.reject(0);
+    /* le module « services » (itinéraires) peut arriver un peu après la carte : on l'attend 8 s au plus */
+    var calc=mkPret().then(function(){return new Promise(function(ok,ko){var t0=Date.now();(function att(){
+      if(window.mapkit&&mapkit.Directions)return ok();if(Date.now()-t0>8e3)return ko(0);setTimeout(att,100)})()})}).then(function(){
+      var K=window.mapkit;
+      var dir=new K.Directions(),C=function(p){return new K.Coordinate(+p.lat,+p.lon)};
+      var d=pts.map(function(_,i){return pts.map(function(_,j){return i===j?0:null})}),t=d.map(function(l){return l.slice()}),file=[];
+      pts.forEach(function(_,i){var js=[];pts.forEach(function(_,j){if(j!==i)js.push(j)});for(var k=0;k<js.length;k+=10)file.push({i:i,js:js.slice(k,k+10)})});
+      var eta=function(x){return new Promise(function(ok,ko){
+        var vu=false,fini=function(e,r){if(vu)return;vu=true;if(e)return ko(e);
+          (r&&r.etas||[]).forEach(function(e2,k){
+            /* chaque résultat est rattaché à la destination la plus proche de celle qu'Apple renvoie (l'ordre n'est pas garanti) */
+            var c=e2.destination,j=x.js[k];
+            if(c)x.js.forEach(function(jj){if(hav({lat:c.latitude,lon:c.longitude},pts[jj])<hav({lat:c.latitude,lon:c.longitude},pts[j]))j=jj});
+            if(j==null||e2.distance==null)return;d[x.i][j]=Math.round(e2.distance);t[x.i][j]=Math.round(e2.expectedTravelTime)});
+          ok()};
+        try{var p=dir.eta({origin:C(pts[x.i]),destinations:x.js.map(function(j){return C(pts[j])}),transportType:K.Directions.Transport.Automobile},fini);
+          if(p&&p.then)p.then(function(r){fini(null,r)},fini)}catch(e){fini(e)}
+      })};
+      /* 4 demandes à la fois */
+      var n=0,suite=function(){if(n>=file.length)return Promise.resolve();return eta(file[n++]).then(suite)};
+      return Promise.all([suite(),suite(),suite(),suite()]).then(function(){
+        if(d[0].slice(1).every(function(x){return x==null}))throw 0;return{d:d,t:t}});
+    });
+    return Promise.race([calc,new Promise(function(_,rej){setTimeout(function(){rej(0)},30000)})]);
   }
   function refresh(){return distances().then(function(m){render();if(m)say(m)},function(e){render();fail(e)})}
 
@@ -2408,7 +2437,7 @@ dialog.mapd.nuit{background:#131a24}
   /* carte Apple (MapKit JS) : chargée en priorité, avec un jeton de 30 minutes délivré par le serveur aux soignants connectés.
      Elle est enveloppée dans un petit adaptateur qui imite la partie de MapLibre utilisée ici (repères, tracés, caméra) :
      le reste du code ne change pas, et MapLibre reste la solution de secours si la carte Apple ne se charge pas. */
-  var MKJS='https://cdn.apple-mapkit.com/mk/5.x.x/mapkit.core.js',MKLIB=['map','annotations','overlays'],APPLE=false;
+  var MKJS='https://cdn.apple-mapkit.com/mk/5.x.x/mapkit.core.js',MKLIB=['map','annotations','overlays','services'],APPLE=false;
   /* jeton gardé sur l'appareil jusqu'à 2 minutes avant son expiration : la carte s'ouvre sans attendre le serveur */
   var MKJ='domicile-beta-mkjeton';
   function mkExp(t){try{return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).exp*1000}catch(e){return 0}}
