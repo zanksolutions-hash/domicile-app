@@ -510,8 +510,11 @@ public class CarteNativePlugin: CAPPlugin, CAPBridgedPlugin {
         let m = Self.marges(call.getObject("marges"))
         let d = num(call, "duree") ?? 0
         DispatchQueue.main.async {
-            self.carte()?.viser(centre: c, zoom: z, cap: cap, inclinaison: inc, marges: m, duree: d / 1000)
-            call.resolve()
+            guard let v = self.carte() else { return call.resolve() }
+            v.viser(centre: c, zoom: z, cap: cap, inclinaison: inc, marges: m, duree: d / 1000)
+            // relevé de contrôle : caméra réellement posée par MapKit
+            call.resolve(["inc": Double(v.camera.pitch), "cap": v.camera.heading,
+                          "dist": v.camera.centerCoordinateDistance, "alt": v.camera.altitude])
         }
     }
 
