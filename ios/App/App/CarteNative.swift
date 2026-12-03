@@ -64,7 +64,7 @@ final class Ligne {
 
 // MARK: - Carte
 
-final class CarteNativeVue: MKMapView, MKMapViewDelegate {
+final class CarteNativeVue: MKMapView, MKMapViewDelegate, UIGestureRecognizerDelegate {
     weak var plugin: CarteNativePlugin?
     private var lignes: [String: Ligne] = [:]
     private var ordre: [String] = []
@@ -83,6 +83,17 @@ final class CarteNativeVue: MKMapView, MKMapViewDelegate {
         isPitchEnabled = true
         isRotateEnabled = true
         showsUserLocation = false
+        let pan = UIPanGestureRecognizer(target: self, action: #selector(doigt(_:)))
+        pan.minimumNumberOfTouches = 1
+        let gestes: [UIGestureRecognizer] = [pan,
+            UIPinchGestureRecognizer(target: self, action: #selector(doigt(_:))),
+            UIRotationGestureRecognizer(target: self, action: #selector(doigt(_:)))]
+        for g in gestes {
+            g.delegate = self
+            g.cancelsTouchesInView = false
+            g.delaysTouchesBegan = false
+            addGestureRecognizer(g)
+        }
         if #available(iOS 16.0, *) {
             let conf = MKStandardMapConfiguration(elevationStyle: .realistic, emphasisStyle: .default)
             conf.showsTraffic = false
@@ -260,14 +271,12 @@ final class CarteNativeVue: MKMapView, MKMapViewDelegate {
         if r.cliquable { plugin?.notifyListeners("repere", data: ["id": r.id]) }
     }
 
-    func mapView(_ mapView: MKMapView, regionWillChangeAnimated animated: Bool) {
-        // un geste du doigt en cours (et non une animation de la caméra) : la partie web arrête de suivre la position
-        var gestes = gestureRecognizers ?? []
-        for v in subviews { gestes += v.gestureRecognizers ?? [] }
-        if gestes.contains(where: { $0.state == .began || $0.state == .changed }) {
-            plugin?.notifyListeners("geste", data: [:])
-        }
+    /// Seul un vrai geste du doigt sur la carte arrête le suivi de la position (jamais une animation de la caméra).
+    @objc private func doigt(_ g: UIGestureRecognizer) {
+        if g.state == .began { plugin?.notifyListeners("geste", data: [:]) }
     }
+
+    func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith o: UIGestureRecognizer) -> Bool { true }
 
     // MARK: Dessin des repères (mêmes formes que la version web)
 
