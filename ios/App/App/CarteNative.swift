@@ -64,6 +64,7 @@ final class Ligne {
     var couleur = UIColor.systemBlue
     var largeur: CGFloat = 6
     var opacite: CGFloat = 1
+    var fin: CGFloat = 1
     var poly: MKPolyline?
     init(id: String) { self.id = id }
 }
@@ -278,7 +279,20 @@ final class CarteNativeVue: MKMapView, MKMapViewDelegate, UIGestureRecognizerDel
         r.lineWidth = l.largeur
         r.lineCap = .round
         r.lineJoin = .round
+        r.strokeEnd = l.fin
         return r
+    }
+
+    // Avance une ligne sans la retirer de la carte (sinon le tracé clignote)
+    func avancer(id: String, fin: CGFloat) {
+        guard let l = lignes[id] else { return }
+        let f = max(0, min(1, fin))
+        if abs(f - l.fin) < 0.0003 { return }
+        l.fin = f
+        if let p = l.poly, let r = renderer(for: p) as? MKPolylineRenderer {
+            r.strokeEnd = f
+            r.setNeedsDisplay()
+        }
     }
 
     // MARK: Repères

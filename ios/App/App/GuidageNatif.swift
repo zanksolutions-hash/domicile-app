@@ -711,7 +711,7 @@ final class Guidage: NSObject, CLLocationManagerDelegate {
         let cap: Double = sur ? p.cap : ((l.course >= 0 && (v ?? 0) > 1.5) ? l.course : p.cap)
         carte.position(sur ? p.pt : l.coordinate, cap: cap, vitesse: v ?? 0, duree: premiere ? 0 : ecart)
         if sur {
-            carte.ligne(id: "g-fait", points: Array(coords.prefix(p.i + 1)) + [p.pt], couleur: nil, largeur: nil, opacite: nil)
+            carte.avancer(id: "g-fait", fin: CGFloat(long > 0 ? p.al / long : 0))
         }
 
         // hors du trajet : nouveau calcul (au plus toutes les 6 s)
@@ -902,7 +902,8 @@ final class Guidage: NSObject, CLLocationManagerDelegate {
         carte.ligne(id: "g-halo", points: c, couleur: PanneauGuidage.bleu, largeur: 19, opacite: 0.28)
         carte.ligne(id: "g-bord", points: c, couleur: UIColor(red: 0.09, green: 0.247, blue: 0.62, alpha: 1), largeur: 10.5, opacite: 1)
         carte.ligne(id: "g-trajet", points: c, couleur: PanneauGuidage.bleu, largeur: 7, opacite: 1)
-        carte.ligne(id: "g-fait", points: [], couleur: UIColor(red: 0.639, green: 0.678, blue: 0.729, alpha: 1), largeur: 10.5, opacite: 1)
+        carte.ligne(id: "g-fait", points: c, couleur: UIColor(red: 0.639, green: 0.678, blue: 0.729, alpha: 1), largeur: 10.5, opacite: 1)
+        carte.avancer(id: "g-fait", fin: 0)
         if premier { premier = false } else if voixOn { voix.dire("Itinéraire recalculé") }
         if o.simulation {
             simCoords = c
