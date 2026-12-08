@@ -59,6 +59,15 @@ jobs:
             DEVELOPMENT_TEAM="$TEAM" CODE_SIGNING_ALLOWED=NO \
             MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="${{ github.run_number }}"
 
+      - name: Autorisations (CarPlay) gardées pour la signature
+        run: |
+          # Archive non signée = autorisations perdues : signature provisoire avec
+          # App.entitlements, que la signature de distribution reprend ensuite.
+          APP="$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app"
+          codesign --force --deep --sign - --timestamp=none "$APP"
+          codesign --force --sign - --timestamp=none --entitlements ios/App/App/App.entitlements "$APP"
+          codesign -d --entitlements - "$APP" 2>/dev/null | grep -q carplay-maps
+
       - name: Envoi vers App Store Connect
         run: |
           sed "s/EQUIPE/$TEAM/" ios/export/ExportOptions.plist > "$RUNNER_TEMP/ExportOptions.plist"
