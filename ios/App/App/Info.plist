@@ -6,6 +6,8 @@
 	<string>Domicile écoute votre « oui » ou « non » pour confirmer l'envoi d'un message au patient depuis CarPlay.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Domicile reconnaît votre réponse « oui » ou « non » sur l'iPhone pour confirmer l'envoi d'un message pendant la conduite.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Domicile utilise votre position pour calculer l'ordre des visites et vous guider jusqu'au patient, y compris écran éteint pendant un guidage. Elle reste sur votre téléphone.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Domicile utilise votre position pour calculer l'ordre des visites et vous guider jusqu'au patient. Elle reste sur votre téléphone.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
