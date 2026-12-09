@@ -74,6 +74,9 @@ jobs:
             if file "$B" | grep -q "ar archive"; then
               rm -rf "$F"; echo "retiré (statique) : $(basename "$F")"
             else
+              # binaire « universel » à une seule architecture : ramené à un binaire simple, comme Capacitor
+              if lipo -info "$B" | grep -q "Architectures in the fat file"; then lipo -thin arm64 "$B" -output "$B.fin" && mv "$B.fin" "$B"; fi
+              rm -rf "$F/_CodeSignature"
               MIN=$(vtool -show-build "$B" | awk '/minos/{print $2; exit}')
               echo "$(basename "$F") : iOS minimal $MIN"
               /usr/libexec/PlistBuddy -c "Set :MinimumOSVersion $MIN" "$F/Info.plist" || /usr/libexec/PlistBuddy -c "Add :MinimumOSVersion string $MIN" "$F/Info.plist"
@@ -81,7 +84,11 @@ jobs:
           done
           rmdir "$APP/Frameworks" 2>/dev/null || true
           ls "$APP/Frameworks" 2>/dev/null || echo "aucune bibliothèque embarquée"
+          # signatures d'origine des bibliothèques fournies toutes faites : oubliées, pour que l'envoi les re-signe
+          ls "$RUNNER_TEMP/App.xcarchive" "$RUNNER_TEMP/App.xcarchive/Signatures" 2>/dev/null || true
+          rm -rf "$RUNNER_TEMP/App.xcarchive/Signatures"
           codesign --force --deep --sign - --timestamp=none "$APP"
+          for F in "$APP"/Frameworks/*.framework; do codesign -dvv "$F" 2>&1 | grep -E "Identifier|Signature|TeamIdentifier|Format" || true; done
           codesign --force --sign - --timestamp=none --entitlements ios/App/App/App.entitlements "$APP"
           codesign -d --entitlements - "$APP" 2>/dev/null | grep -q carplay-maps
 
