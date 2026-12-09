@@ -514,7 +514,7 @@ dialog.mapd.nuit{background:#131a24}
 </style>
 </head>
 <body class="locked">
-<div class="splash" id="splash" aria-hidden="true"><p class="sp-word"><i class="sp-l">D</i><svg id="spS" viewBox="16 16 68 69"><path class="sp-plan" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><path class="sp-route" id="spR" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><circle class="sp-dep" cx="66" cy="26" r="7"/><g class="sp-dest"><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></g><circle class="sp-car" id="spC" cx="73" cy="30" r="4.2"/></svg><i class="sp-l">micile</i></p><p class="sp-pied">version 1.32.0<br>by Zank Solutions</p></div>
+<div class="splash" id="splash" aria-hidden="true"><p class="sp-word"><i class="sp-l">D</i><svg id="spS" viewBox="16 16 68 69"><path class="sp-plan" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><path class="sp-route" id="spR" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><circle class="sp-dep" cx="66" cy="26" r="7"/><g class="sp-dest"><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></g><circle class="sp-car" id="spC" cx="73" cy="30" r="4.2"/></svg><i class="sp-l">micile</i></p><p class="sp-pied">version 1.33.0<br>by Zank Solutions</p></div>
 <script>(function(){var place,s=document.getElementById('splash'),g=document.getElementById('spS'),r=document.getElementById('spR'),c=document.getElementById('spC'),L=r.getTotalLength(),t0=0,D=1100,place=function(){if(s.classList.contains('mot'))return;g.style.transition='none';g.style.transform='none';var b=g.getBoundingClientRect(),w=s.getBoundingClientRect(),z=Math.min(3.99,w.width*.418/b.width);g.style.transform='translate('+(w.left+w.width/2-b.left-b.width/2)+'px,'+(w.top+w.height*.46-b.top-b.height/2)+'px) scale('+z+')';g.getBoundingClientRect();g.style.transition=''};place();if(document.fonts)document.fonts.ready.then(place);var fin=function(){s.classList.add('out');setTimeout(function(){s.remove()},420)},pose=function(){s.classList.add('fait');setTimeout(function(){s.classList.add('mot')},380);setTimeout(fin,1900)};if(matchMedia('(prefers-reduced-motion: reduce)').matches){s.classList.add('fait','mot','net');return setTimeout(fin,700)}r.style.strokeDasharray=L;r.style.strokeDashoffset=-L;function f(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,p=r.getPointAtLength(L*(1-e));r.style.strokeDashoffset=-L*(1-e);c.setAttribute('cx',p.x);c.setAttribute('cy',p.y);if(k<1)requestAnimationFrame(f);else pose()}setTimeout(function(){requestAnimationFrame(f)},250)})()</script>
 <div class="auth" id="auth" hidden>
   <div class="auth-in">
@@ -825,7 +825,7 @@ dialog.mapd.nuit{background:#131a24}
 
     <div class="danger"><button class="link" type="button" id="syDelAcc">Supprimer mon compte</button></div>
     <p class="hint" style="text-align:center">Version bêta : import d'une liste, carte et guidage intégré en test. La version habituelle reste disponible <a href="../tournee/" style="color:inherit">à son adresse</a>.</p>
-    <p class="ver"><span class="logo xs" aria-hidden="true"><i class="ld">D</i><svg viewBox="16 16 68 69"><path d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="66" cy="26" r="7" fill="#f4f4f2" stroke="currentColor" stroke-width="4.5"/><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></svg>micile</span>Domicile bêta · version 1.32.0</p>
+    <p class="ver"><span class="logo xs" aria-hidden="true"><i class="ld">D</i><svg viewBox="16 16 68 69"><path d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="66" cy="26" r="7" fill="#f4f4f2" stroke="currentColor" stroke-width="4.5"/><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></svg>micile</span>Domicile bêta · version 1.33.0</p>
   </section>
 
   <dialog class="sheet" id="goSheet" aria-labelledby="goT">
@@ -1149,7 +1149,8 @@ dialog.mapd.nuit{background:#131a24}
   }
   function natifIos(){var C=window.Capacitor;return !!(C&&C.isNativePlatform&&C.isNativePlatform()&&C.getPlatform()==='ios'&&C.nativePromise&&C.nativeCallback)}
   function carPlug(){if(CAR||!natifIos())return CAR;
-    CAR=natif('CarPlayTournee',['maj']);
+    CAR=natif('CarPlayTournee',['maj','voix']);
+    CAR.voix({genre:G.vxn==='homme'?'homme':'femme'}).catch(function(){});
     CAR.addListener('visite',function(e){var c=e&&e.id&&list.querySelector('.card[data-id="'+e.id+'"] button[data-act="done"]'),p=S.patients.find(function(x){return x.id===e.id});if(c&&p&&!p.done)c.click()}).catch(function(){});
     CAR.addListener('ecran',function(e){if(e&&e.etat==='on'&&!(nav&&nav.natif))carEcran()}).catch(function(){});
     CAR.addListener('urgent',function(e){var c=e&&e.id&&list.querySelector('.card[data-id="'+e.id+'"] button[data-act="urg"]');if(c)c.click()}).catch(function(){});
@@ -2793,7 +2794,7 @@ dialog.mapd.nuit{background:#131a24}
     }
   }
   /* réglages du guidage : propres à l'appareil, non synchronisés */
-  var GK='domicile-beta-guidage',G={vx:'auto',nuit:'auto',voix:'tout',vue:'relief',nom:'complet',bat:true,nord:false,suite:false,sim:false,auto:false,vit:true,plein:true,eveil:true},mapDk=false;
+  var GK='domicile-beta-guidage',G={vx:'auto',vxn:'femme',nuit:'auto',voix:'tout',vue:'relief',nom:'complet',bat:true,nord:false,suite:false,sim:false,auto:false,vit:true,plein:true,eveil:true},mapDk=false;
   try{var g0=JSON.parse(localStorage.getItem(GK)||'null');if(g0)Object.keys(G).forEach(function(k){if(typeof g0[k]===typeof G[k])G[k]=g0[k]});else if(localStorage.getItem('domicile-beta-voix')==='0')G.voix='non'}catch(e){}
   function gSave(){try{localStorage.setItem(GK,JSON.stringify(G))}catch(e){}gShow();navVueShow()}
   var VUES=['relief','plat'];if(G.vue==='proche')G.vue='relief';
@@ -3015,7 +3016,16 @@ dialog.mapd.nuit{background:#131a24}
     return a;
   }
   /* réglage « Voix du guidage » */
+  /* appli iPhone : voix naturelle fournie avec l'appli (femme ou homme), rien à télécharger */
+  function gVxNatif(){
+    var sel=$('gVx');
+    sel.innerHTML='<option value="femme">Voix naturelle · femme</option><option value="homme">Voix naturelle · homme</option>';
+    sel.value=G.vxn==='homme'?'homme':'femme';
+    $('gOubli').hidden=true;
+    $('gVInfo').textContent='Voix naturelle incluse dans l'appli : elle est calculée sur ce téléphone, aucun texte n'est envoyé, et elle fonctionne sans réseau et sur CarPlay. Voix Supertonic 3 (licence OpenRAIL-M).';
+  }
   function gVxListe(){
+    if(natifIos())return gVxNatif();
     var sel=$('gVx'),l=vSys().sort(function(a,b){return vScore(b)-vScore(a)}),b=vPick(),h='';
     h+='<optgroup label="Voix naturelles (calculées sur l\'appareil)">'+Object.keys(VXN).map(function(k){return '<option value="'+k+'">'+VXN[k]+'</option>'}).join('')+'</optgroup>';
     h+='<optgroup label="Voix du téléphone"><option value="auto">Automatique'+(b?' · '+esc(b.name):'')+'</option>'+l.map(function(v){return '<option value="sys:'+esc(v.voiceURI)+'">'+esc(v.name)+' ('+esc(v.lang)+')</option>'}).join('')+'</optgroup>';
@@ -3034,9 +3044,12 @@ dialog.mapd.nuit{background:#131a24}
     return vxInit(function(m){if(m.part==='voix'&&m.tot){var pc=Math.floor(m.n*100/m.tot);if(pc!==dl){dl=pc;gVxInfo('Téléchargement de la voix : '+pc+' %')}}else if(dl<0)gVxInfo('Préparation de la voix…')})
       .then(function(){gVxInfo()},function(e){gVxInfo((e&&e.message||'Voix naturelle indisponible')+'. La voix du téléphone reste utilisée.');throw e});
   }
-  $('gVx').addEventListener('change',function(){G.vx=this.value;gSave();taire();gVxInfo();if(vxNat())gVxCharge().catch(function(){})});
+  $('gVx').addEventListener('change',function(){
+    if(natifIos()){G.vxn=this.value==='homme'?'homme':'femme';gSave();if(carPlug())CAR.voix({genre:G.vxn}).catch(function(){});return}
+    G.vx=this.value;gSave();taire();gVxInfo();if(vxNat())gVxCharge().catch(function(){})});
   $('gEcoute').addEventListener('click',function(){
     var t='Dans 300 mètres, au rond-point, prenez la 2e sortie sur la Chaussée Brunehault';
+    if(natifIos()&&carPlug()){CAR.voix({genre:G.vxn==='homme'?'homme':'femme',essai:parle(t)}).catch(function(){});return}
     vxDebloque();
     if(vxNat())gVxCharge().then(function(){dire(t,true)},function(){dire(t,true)});else dire(t,true);
   });
