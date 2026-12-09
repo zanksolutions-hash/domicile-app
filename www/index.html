@@ -48,6 +48,8 @@ button{cursor:pointer}
 h1{margin-top:22px;font-weight:300;font-size:clamp(30px,9vw,38px);line-height:1.04;letter-spacing:-.02em;color:#444}
 h1 em{display:block;font-weight:700;color:var(--ink)}
 .locate{display:flex;align-items:center;gap:10px;margin-top:18px;padding:7px 7px 7px 16px;border-radius:99px;background:var(--glass);border:1px solid var(--white);box-shadow:var(--shadow)}
+.locate>div{flex:1;min-width:0}
+.locate .pill{margin-left:auto;flex:none}
 .locate p{flex:1;min-width:0;font-size:14px;color:var(--muted);line-height:1.25}
 .locate p b{color:var(--ink);font-weight:600}
 .pill{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:0 20px;border-radius:99px;border:0;background:var(--ink);color:#fff;font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap;transition:transform .15s,opacity .15s}
@@ -956,7 +958,7 @@ dialog.mapd.nuit{background:#131a24}
   function useDay(d){
     if(S.cur&&S.cur!==d)S.plan[S.cur]=dayRec();
     var r=S.plan[d]||{};delete S.plan[d];
-    S.cur=d;S.patients=Array.isArray(r.patients)?r.patients:[];S.mx=r.mx||null;S.pos=r.pos||null;S.start=r.start||'08:00';
+    S.cur=d;S.patients=Array.isArray(r.patients)?r.patients:[];S.mx=r.mx||null;S.pos=r.pos||null;S.start=r.start||'08:00';setTimeout(posAuto,0);
     /* on ne garde que les journées à venir et la semaine passée */
     var lim=day(Date.now()-7*864e5);
     Object.keys(S.plan).forEach(function(k){var x=S.plan[k];if(k<lim||!x||!x.patients||!x.patients.length)delete S.plan[k]});
@@ -1285,6 +1287,18 @@ dialog.mapd.nuit{background:#131a24}
       .then(function(m){busy(b,false);render();say(m||'');stat('calc');stat(S.set.mode==='short'?'mode_court':'mode_loin')})
       .catch(function(e){busy(b,false);render();fail(e)});
   });
+
+  /* position relevée d'office (aujourd'hui), rafraîchie toutes les 2 minutes, sans message d'erreur */
+  var posEnCours=false;
+  function posAuto(){
+    if(posEnCours||document.hidden||future()||!navigator.geolocation)return;
+    if(S.pos&&!S.pos.from&&Date.now()-S.pos.t<120000)return;
+    posEnCours=true;
+    if(!S.pos)$('posTxt').textContent='Recherche de votre position…';
+    locate().then(function(p){posEnCours=false;if(future())return;S.pos=p;save();render()},function(){posEnCours=false;render()});
+  }
+  setInterval(posAuto,120000);
+  document.addEventListener('visibilitychange',posAuto);
 
   /* adresse au format belge : « Rue 18, 7120 Commune » ; numéro tapé gardé si la carte ne le connaît pas */
   function numTape(q){var m=String(q||'').replace(/\b\d{4}\b(?=\s+\D)|\b\d{4}\s*$/g,' ').match(/(?:^|[\s,])(\d{1,4}\s?[a-zA-Z]?(?:\/\d+)?)(?=[\s,]|$)/);return m?m[1].replace(/\s/g,''):''}
@@ -2223,6 +2237,7 @@ dialog.mapd.nuit{background:#131a24}
 
   openForm(null);
   render();
+  posAuto();
   renderSync();
   sync();
   setInterval(render,60000);
