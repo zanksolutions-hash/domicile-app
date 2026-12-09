@@ -79,6 +79,21 @@ jobs:
               rm -rf "$F/_CodeSignature"
               MIN=$(vtool -show-build "$B" | awk '/minos/{print $2; exit}')
               echo "$(basename "$F") : iOS minimal $MIN"
+              plutil -p "$F/Info.plist" || true
+              # bibliothèques du moteur de voix : fiche d'identité incomplète (identifiant « arm64-apple »), refaite
+              NOM=$(basename "$F" .framework)
+              if [ "$NOM" = "SherpaOnnxC" ] || [ "$NOM" = "onnxruntime" ]; then
+                ID="be.zanksolutions.domicile.$(echo "$NOM" | tr 'A-Z' 'a-z')"
+                PB=/usr/libexec/PlistBuddy
+                for KV in "CFBundleIdentifier:$ID" "CFBundleExecutable:$NOM" "CFBundleName:$NOM" "CFBundlePackageType:FMWK" "CFBundleShortVersionString:1.0" "CFBundleVersion:1" "CFBundleInfoDictionaryVersion:6.0"; do
+                  K=${KV%%:*}; V=${KV#*:}
+                  $PB -c "Set :$K $V" "$F/Info.plist" 2>/dev/null || $PB -c "Add :$K string $V" "$F/Info.plist"
+                done
+                $PB -c "Delete :CFBundleSupportedPlatforms" "$F/Info.plist" 2>/dev/null || true
+                $PB -c "Add :CFBundleSupportedPlatforms array" "$F/Info.plist"
+                $PB -c "Add :CFBundleSupportedPlatforms:0 string iPhoneOS" "$F/Info.plist"
+                plutil -p "$F/Info.plist"
+              fi
               /usr/libexec/PlistBuddy -c "Set :MinimumOSVersion $MIN" "$F/Info.plist" || /usr/libexec/PlistBuddy -c "Add :MinimumOSVersion string $MIN" "$F/Info.plist"
             fi
           done
