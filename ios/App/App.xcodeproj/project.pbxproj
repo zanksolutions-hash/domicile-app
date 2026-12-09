@@ -20,7 +20,6 @@
 		C0A7F1052FF0000100D0C1A1 /* CarteNative.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A7F1042FF0000100D0C1A1 /* CarteNative.swift */; };
 		C0A7F1072FF0000100D0C1A1 /* GuidageNatif.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A7F1062FF0000100D0C1A1 /* GuidageNatif.swift */; };
 		C0A7F1092FF0000100D0C1A1 /* VoixNaturelle.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A7F1082FF0000100D0C1A1 /* VoixNaturelle.swift */; };
-		C0A7F10B2FF0000100D0C1A1 /* voix in Resources */ = {isa = PBXBuildFile; fileRef = C0A7F10A2FF0000100D0C1A1 /* voix */; };
 		C0A7F10E2FF0000100D0C1A1 /* sherpa-onnx in Frameworks */ = {isa = PBXBuildFile; productRef = C0A7F10D2FF0000100D0C1A1 /* sherpa-onnx */; };
 		C0A7F1012FF0000100D0C1A1 /* TourneeCarPlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A7F1002FF0000100D0C1A1 /* TourneeCarPlay.swift */; };
 /* End PBXBuildFile section */
@@ -39,7 +38,6 @@
 		C0A7F1042FF0000100D0C1A1 /* CarteNative.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarteNative.swift; sourceTree = "<group>"; };
 		C0A7F1062FF0000100D0C1A1 /* GuidageNatif.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuidageNatif.swift; sourceTree = "<group>"; };
 		C0A7F1082FF0000100D0C1A1 /* VoixNaturelle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoixNaturelle.swift; sourceTree = "<group>"; };
-		C0A7F10A2FF0000100D0C1A1 /* voix */ = {isa = PBXFileReference; lastKnownFileType = folder; path = voix; sourceTree = "<group>"; };
 		C0A7F1002FF0000100D0C1A1 /* TourneeCarPlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TourneeCarPlay.swift; sourceTree = "<group>"; };
 		9582B6822FE993A50072D4E8 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
@@ -91,7 +89,6 @@
 				504EC3131FED79650016851F /* Info.plist */,
 				2FAD9762203C412B000D30F8 /* config.xml */,
 				50B271D01FEDC1A000F3C39B /* public */,
-				C0A7F10A2FF0000100D0C1A1 /* voix */,
 				C0A7F1082FF0000100D0C1A1 /* VoixNaturelle.swift */,
 			);
 			path = App;
@@ -167,7 +164,6 @@
 			files = (
 				504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */,
 				50B271D11FEDC1A000F3C39B /* public in Resources */,
-				C0A7F10B2FF0000100D0C1A1 /* voix in Resources */,
 				504EC30F1FED79650016851F /* Assets.xcassets in Resources */,
 				50379B232058CBB4000EE86E /* capacitor.config.json in Resources */,
 				504EC30D1FED79650016851F /* Main.storyboard in Resources */,

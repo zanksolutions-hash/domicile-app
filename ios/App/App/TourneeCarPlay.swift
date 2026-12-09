@@ -59,11 +59,31 @@ public class CarPlayTourneePlugin: CAPPlugin, CAPBridgedPlugin {
     public let jsName = "CarPlayTournee"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "maj", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "voix", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "voix", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "voixEtat", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "voixTelecharger", returnType: CAPPluginReturnPromise)
     ]
 
     override public func load() {
         TourneeCarPlay.shared.plugin = self
+        VoixNaturelle.shared.surEtat = { [weak self] e, p in
+            self?.notifyListeners("voix", data: ["etat": e, "pct": p])
+        }
+    }
+
+    /// Voix naturelle : où en est son téléchargement, et si le téléphone est en données mobiles.
+    @objc func voixEtat(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            let v = VoixNaturelle.shared
+            call.resolve(["etat": v.etat, "pct": v.pct, "mobile": v.mobile])
+        }
+    }
+
+    @objc func voixTelecharger(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            VoixNaturelle.shared.telecharger()
+            call.resolve()
+        }
     }
 
     @objc func maj(_ call: CAPPluginCall) {

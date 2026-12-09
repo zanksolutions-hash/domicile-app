@@ -1,0 +1,44 @@
+# Publie une fois les fichiers de la voix naturelle (Supertonic 3) que l'appli télécharge au premier lancement.
+# Lancement à la main : onglet Actions > « Voix » > Run workflow. À relancer seulement pour une nouvelle voix
+# (changer alors le nom de la version ici et dans VoixNaturelle.swift).
+name: Voix
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  voix:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: voix-1
+      N: sherpa-onnx-supertonic-3-tts-int8-2026-05-11
+    steps:
+      - name: Modèle vérifié
+        run: |
+          curl -fsSL -o voix.tar.bz2 "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/$N.tar.bz2"
+          echo "82fa96f91c4ef8abaae3a14a3f4153facf88bed821d1f7331cec2700f432c427  voix.tar.bz2" | sha256sum -c -
+          tar -xjf voix.tar.bz2
+          mkdir out
+          for f in duration_predictor.int8.onnx text_encoder.int8.onnx vector_estimator.int8.onnx vocoder.int8.onnx tts.json unicode_indexer.bin voice.bin; do
+            cp "$N/$f" out/
+          done
+          python3 - <<'PY'
+          import hashlib, json, os
+          l = []
+          for n in sorted(os.listdir('out')):
+              d = open('out/' + n, 'rb').read()
+              l.append({'nom': n, 'taille': len(d), 'sha256': hashlib.sha256(d).hexdigest()})
+          json.dump({'version': 1, 'fichiers': l}, open('voix.json', 'w'), indent=1)
+          print(open('voix.json').read())
+          PY
+          # licence du modèle (OpenRAIL-M), fournie avec les fichiers
+          curl -fsSL -o LICENCE-Supertonic.txt https://huggingface.co/Supertone/supertonic-3/resolve/main/LICENSE
+      - name: Publication
+        run: |
+          gh release create "$VERSION" out/* voix.json LICENCE-Supertonic.txt -R "$GITHUB_REPOSITORY" \
+            --title "Voix naturelle du guidage (Supertonic 3)" \
+            --notes "Fichiers de la voix naturelle téléchargés par l'appli Domicile au premier lancement. Modèle Supertonic 3 de Supertone (licence OpenRAIL-M jointe), converti pour sherpa-onnx."
