@@ -58,7 +58,8 @@ public class CarPlayTourneePlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "CarPlayTourneePlugin"
     public let jsName = "CarPlayTournee"
     public let pluginMethods: [CAPPluginMethod] = [
-        CAPPluginMethod(name: "maj", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "maj", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "voix", returnType: CAPPluginReturnPromise)
     ]
 
     override public func load() {
@@ -92,6 +93,16 @@ public class CarPlayTourneePlugin: CAPPlugin, CAPBridgedPlugin {
             TourneeCarPlay.shared.majProfil(qui: qui, fem: fem, retour: retour)
             TourneeCarPlay.shared.majPatients(liste)
             call.resolve()
+        }
+    }
+
+    /// Voix du guidage : « femme » ou « homme » ; `essai` = phrase à dire tout de suite (bouton Écouter).
+    @objc func voix(_ call: CAPPluginCall) {
+        if let g = call.options["genre"] as? String { VoixNaturelle.genre = g }
+        let essai = call.options["essai"] as? String ?? ""
+        DispatchQueue.main.async {
+            if essai.isEmpty { VoixNaturelle.shared.preparer() } else { TourneeCarPlay.shared.essaiVoix(essai) }
+            call.resolve(["naturelle": VoixNaturelle.shared.disponible])
         }
     }
 
@@ -935,6 +946,7 @@ final class TourneeCarPlay: NSObject {
         effacerTrace()
         position.allowsBackgroundLocationUpdates = false
         voix.stopSpeaking(at: .immediate)
+        VoixNaturelle.shared.taire()
         miroir = false
         suivre()
         majBoutons()
@@ -1032,10 +1044,23 @@ final class TourneeCarPlay: NSObject {
         let s = AVAudioSession.sharedInstance()
         try? s.setCategory(.playback, mode: .voicePrompt, options: [.duckOthers, .interruptSpokenAudioAndMixWithOthers])
         try? s.setActive(true)
-        let u = AVSpeechUtterance(string: texte)
-        u.voice = VoixGuidage.meilleure()
-        u.rate = AVSpeechUtteranceDefaultSpeechRate
-        voix.speak(u)
+        if voix.isSpeaking { voix.stopSpeaking(at: .immediate) }
+        // voix naturelle de l'appli ; la voix d'Apple si elle n'est pas prête à temps
+        VoixNaturelle.shared.dire(texte, repli: { [weak self] in
+            let u = AVSpeechUtterance(string: texte)
+            u.voice = VoixGuidage.meilleure()
+            u.rate = AVSpeechUtteranceDefaultSpeechRate
+            self?.voix.speak(u)
+        }, fin: { [weak self] in
+            guard let self = self else { return }
+            if let f = self.apresParole { self.apresParole = nil; f(); return }
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        })
+    }
+
+    /// Bouton « Écouter » des réglages de l'appli.
+    func essaiVoix(_ texte: String) {
+        parler(texte)
     }
 }
 

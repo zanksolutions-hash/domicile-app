@@ -82,14 +82,24 @@ final class VoixGuidage: NSObject, AVSpeechSynthesizerDelegate {
         try? session.setCategory(.playback, mode: .voicePrompt, options: [.duckOthers, .interruptSpokenAudioAndMixWithOthers])
         try? session.setActive(true)
         if synth.isSpeaking { synth.stopSpeaking(at: .immediate) }
-        let u = AVSpeechUtterance(string: parle(t))
-        u.voice = voix
-        u.rate = AVSpeechUtteranceDefaultSpeechRate
-        u.volume = 1
-        synth.speak(u)
+        let texte = parle(t)
+        // voix naturelle de l'appli ; la voix d'Apple si elle n'est pas prête à temps
+        VoixNaturelle.shared.dire(texte, repli: { [weak self] in
+            guard let self = self else { return }
+            let u = AVSpeechUtterance(string: texte)
+            u.voice = self.voix
+            u.rate = AVSpeechUtteranceDefaultSpeechRate
+            u.volume = 1
+            self.synth.speak(u)
+        }, fin: { [weak self] in
+            if self?.synth.isSpeaking != true {
+                try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+            }
+        })
     }
 
     func taire() {
+        VoixNaturelle.shared.taire()
         synth.stopSpeaking(at: .immediate)
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
@@ -421,6 +431,7 @@ final class Guidage: NSObject, CLLocationManagerDelegate {
     // MARK: Démarrage et fin
 
     func demarrer() {
+        VoixNaturelle.shared.preparer()
         UIApplication.shared.isIdleTimerDisabled = true
         panneau.qui.text = (o.simulation ? "Simulation · " : "") + o.titre
         consigne("Recherche de votre position…", "", nil)

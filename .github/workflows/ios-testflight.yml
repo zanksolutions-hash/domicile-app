@@ -50,6 +50,21 @@ jobs:
           npm ci
           npx cap sync ios
 
+      - name: Voix naturelle (Supertonic 3, incluse dans l'appli)
+        run: |
+          N=sherpa-onnx-supertonic-3-tts-int8-2026-05-11
+          curl -fsSL -o "$RUNNER_TEMP/voix.tar.bz2" "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/$N.tar.bz2"
+          echo "82fa96f91c4ef8abaae3a14a3f4153facf88bed821d1f7331cec2700f432c427  $RUNNER_TEMP/voix.tar.bz2" | shasum -a 256 -c -
+          tar -xjf "$RUNNER_TEMP/voix.tar.bz2" -C "$RUNNER_TEMP"
+          mkdir -p ios/App/App/voix
+          for f in duration_predictor.int8.onnx text_encoder.int8.onnx vector_estimator.int8.onnx vocoder.int8.onnx tts.json unicode_indexer.bin voice.bin; do
+            cp "$RUNNER_TEMP/$N/$f" ios/App/App/voix/
+          done
+          # licence du modèle (OpenRAIL-M) : à fournir avec l'appli
+          curl -fsSL -o ios/App/App/voix/LICENCE-Supertonic.txt https://huggingface.co/Supertone/supertonic-3/resolve/main/LICENSE
+          ls -la "$RUNNER_TEMP/$N" ios/App/App/voix
+          du -sh ios/App/App/voix
+
       - name: Archive (signée ensuite à l'envoi)
         run: |
           VERSION=$(node -p "require('./package.json').version")
