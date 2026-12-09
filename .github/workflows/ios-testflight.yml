@@ -64,6 +64,23 @@ jobs:
           # Archive non signée = autorisations perdues : signature provisoire avec
           # App.entitlements, que la signature de distribution reprend ensuite.
           APP="$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app"
+          # Moteur de voix (sherpa-onnx, onnxruntime) : bibliothèques statiques déjà liées dans l'appli.
+          # Xcode en copie quand même les dossiers .framework, qu'Apple refuse : on les retire.
+          # Une bibliothèque dynamique est gardée, avec la version minimale d'iOS de son binaire.
+          for F in "$APP"/Frameworks/*.framework; do
+            [ -d "$F" ] || continue
+            B="$F/$(basename "$F" .framework)"
+            file "$B"
+            if file "$B" | grep -q "ar archive"; then
+              rm -rf "$F"; echo "retiré (statique) : $(basename "$F")"
+            else
+              MIN=$(vtool -show-build "$B" | awk '/minos/{print $2; exit}')
+              echo "$(basename "$F") : iOS minimal $MIN"
+              /usr/libexec/PlistBuddy -c "Set :MinimumOSVersion $MIN" "$F/Info.plist" || /usr/libexec/PlistBuddy -c "Add :MinimumOSVersion string $MIN" "$F/Info.plist"
+            fi
+          done
+          rmdir "$APP/Frameworks" 2>/dev/null || true
+          ls "$APP/Frameworks" 2>/dev/null || echo "aucune bibliothèque embarquée"
           codesign --force --deep --sign - --timestamp=none "$APP"
           codesign --force --sign - --timestamp=none --entitlements ios/App/App/App.entitlements "$APP"
           codesign -d --entitlements - "$APP" 2>/dev/null | grep -q carplay-maps
