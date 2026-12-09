@@ -220,6 +220,8 @@ final class TourneeCarPlay: NSObject {
     private var etapeIdx = 0
     private var manoeuvres: [CPManeuver] = []
     private var annonceProche = false
+    private var annonceLoin = false
+    private var annonceFinale = false
     private var horsRoute = 0
     private var recalcul = false
     private var traceRoute: MKPolyline?
@@ -727,7 +729,6 @@ final class TourneeCarPlay: NSObject {
         retardSignale = false
         if let p = cible {
             annoncer("En route vers \(p.nomGuidage).")
-            if let e = etapes.first, !e.instructions.isEmpty { annoncer(e.instructions) }
             if let m = modele {
                 let ok = CPAlertAction(title: "OK", style: .cancel) { _ in m.dismissNavigationAlert(animated: true, completion: { _ in }) }
                 let appel = CPAlertAction(title: "Appeler", style: .default) { [weak self] _ in
@@ -802,6 +803,8 @@ final class TourneeCarPlay: NSObject {
         // une seule consigne à l'écran : le panneau prend deux fois moins de place
         s.upcomingManeuvers = [manoeuvres[etapeIdx]]
         annonceProche = false
+        annonceLoin = false
+        annonceFinale = false
     }
 
     private func suivreGuidage(_ pos: CLLocation) {
@@ -822,13 +825,33 @@ final class TourneeCarPlay: NSObject {
             etapeIdx += 1
             afficherEtape()
             let e = etapes[etapeIdx]
-            if !e.instructions.isEmpty && e.distance > 400 { annoncer(e.instructions) }
             reste = pos.distance(from: dernierPoint(e.polyline))
+            // comme dans Plans : après un virage, on dit seulement combien de temps continuer (longs tronçons)
+            if reste > 1500 {
+                let idx = etapeIdx, dit = distanceDite(reste)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 6) { [weak self] in
+                    guard let self = self, self.session != nil, self.etapeIdx == idx, !self.annonceLoin else { return }
+                    self.annoncer("Continuez pendant \(dit).")
+                }
+            }
         }
+        // Annonces à l'approche, selon la vitesse : de loin, de près, puis au moment de tourner
         let e = etapes[etapeIdx]
-        if !annonceProche && reste < seuilAnnonce(pos.speed) && !e.instructions.isEmpty && etapeIdx > 0 {
-            annonceProche = true
-            annoncer("Dans \(arrondi(reste)) mètres, \(premiereLettreMin(e.instructions))")
+        if !e.instructions.isEmpty {
+            let v = max(pos.speed, 0)
+            let loin: Double = v > 22 ? 2000 : v > 14 ? 800 : 400
+            let proche: Double = v > 22 ? 500 : v > 14 ? 250 : 120
+            let finale = max(35, v * 4)
+            if !annonceFinale && reste < finale {
+                annonceFinale = true; annonceProche = true; annonceLoin = true
+                annoncer(e.instructions)
+            } else if !annonceProche && reste < proche {
+                annonceProche = true; annonceLoin = true
+                if reste > finale * 1.5 { annoncer("Dans \(distanceDite(reste)), \(premiereLettreMin(e.instructions))") }
+            } else if !annonceLoin && reste < loin {
+                annonceLoin = true
+                if reste > proche * 1.6 { annoncer("Dans \(distanceDite(reste)), \(premiereLettreMin(e.instructions))") }
+            }
         }
 
         session?.updateEstimates(estimation(reste, 0), for: manoeuvres[etapeIdx])
@@ -839,8 +862,12 @@ final class TourneeCarPlay: NSObject {
         verifierRetard(p, secondes: temps)
     }
 
-    private func seuilAnnonce(_ vitesse: CLLocationSpeed) -> Double {
-        vitesse > 22 ? 600 : vitesse > 14 ? 300 : 150
+    /// « 800 mètres », « 1,5 kilomètre », « 3 kilomètres »
+    private func distanceDite(_ m: Double) -> String {
+        if m < 950 { return "\(max(50, arrondi(m))) mètres" }
+        let k = (m / 500).rounded() / 2
+        if k == k.rounded() { return "\(Int(k)) kilomètre" + (k >= 2 ? "s" : "") }
+        return String(format: "%.1f", k).replacingOccurrences(of: ".", with: ",") + " kilomètre" + (k >= 2 ? "s" : "")
     }
 
     private func arrondi(_ m: Double) -> Int {
