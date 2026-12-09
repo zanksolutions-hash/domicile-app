@@ -46,14 +46,21 @@ struct OptionsGuidage {
 
 final class VoixGuidage: NSObject, AVSpeechSynthesizerDelegate {
     private let synth = AVSpeechSynthesizer()
-    private lazy var voix: AVSpeechSynthesisVoice? = {
-        let l = AVSpeechSynthesisVoice.speechVoices().filter { $0.language.hasPrefix("fr") }
+    private var voix: AVSpeechSynthesisVoice? { VoixGuidage.meilleure() }
+
+    /// Voix française la plus naturelle du téléphone : Premium, puis Améliorée (à télécharger dans
+    /// Réglages › Accessibilité › Contenu énoncé › Voix), jamais les voix fantaisie (Eloquence, Grand-mère…).
+    static func meilleure() -> AVSpeechSynthesisVoice? {
+        let l = AVSpeechSynthesisVoice.speechVoices().filter {
+            $0.language.hasPrefix("fr") && !$0.identifier.lowercased().contains("eloquence")
+                && !$0.identifier.contains("speech.synthesis.voice")
+        }
         func note(_ v: AVSpeechSynthesisVoice) -> Int {
             let q = v.quality.rawValue * 10
-            return q + (v.language == "fr-BE" ? 3 : v.language == "fr-FR" ? 2 : 0)
+            return q + (v.language == "fr-FR" ? 3 : v.language == "fr-BE" ? 2 : 0)
         }
-        return l.sorted { note($0) > note($1) }.first ?? AVSpeechSynthesisVoice(language: "fr-FR")
-    }()
+        return l.max { note($0) < note($1) } ?? AVSpeechSynthesisVoice(language: "fr-FR")
+    }
 
     override init() {
         super.init()

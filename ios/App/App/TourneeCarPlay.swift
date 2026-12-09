@@ -1033,7 +1033,7 @@ final class TourneeCarPlay: NSObject {
         try? s.setCategory(.playback, mode: .voicePrompt, options: [.duckOthers, .interruptSpokenAudioAndMixWithOthers])
         try? s.setActive(true)
         let u = AVSpeechUtterance(string: texte)
-        u.voice = AVSpeechSynthesisVoice(language: "fr-BE") ?? AVSpeechSynthesisVoice(language: "fr-FR")
+        u.voice = VoixGuidage.meilleure()
         u.rate = AVSpeechUtteranceDefaultSpeechRate
         voix.speak(u)
     }
