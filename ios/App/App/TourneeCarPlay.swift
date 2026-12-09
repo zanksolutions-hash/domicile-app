@@ -374,7 +374,7 @@ final class TourneeCarPlay: NSObject {
         guard vue3D, !(trajet != nil && session == nil) else { return }  // pas pendant l'aperçu du trajet
         let cap = (l.course >= 0 && l.speed > 1.5) ? l.course : vue.carte.camera.heading
         // centre un peu devant la voiture : elle apparaît vers le tiers bas de l'écran, comme dans Plans
-        let avance = distanceCam * 0.14
+        let avance = distanceCam * 0.12
         let r = cap * .pi / 180
         let lat = l.coordinate.latitude + (avance * cos(r)) / 111_320
         let lon = l.coordinate.longitude + (avance * sin(r)) / (111_320 * cos(l.coordinate.latitude * .pi / 180))
@@ -667,8 +667,18 @@ final class TourneeCarPlay: NSObject {
     }
 
     private func estimation(_ metres: CLLocationDistance, _ secondes: TimeInterval) -> CPTravelEstimates {
-        CPTravelEstimates(distanceRemaining: Measurement(value: max(0, metres), unit: UnitLength.meters),
-                          timeRemaining: max(0, secondes))
+        // distances arrondies comme dans Plans : 54,4 m → 50 m, 29 530 m → 30 km
+        let m = max(0, metres)
+        let d: Measurement<UnitLength>
+        if m < 1000 {
+            let pas: Double = m < 100 ? 10 : 50
+            d = Measurement(value: (m / pas).rounded() * pas, unit: .meters)
+        } else if m < 10_000 {
+            d = Measurement(value: (m / 100).rounded() / 10, unit: .kilometers)
+        } else {
+            d = Measurement(value: (m / 1000).rounded(), unit: .kilometers)
+        }
+        return CPTravelEstimates(distanceRemaining: d, timeRemaining: max(0, secondes))
     }
 
     private func dessiner(_ r: MKRoute, _ p: PatientCar) {
