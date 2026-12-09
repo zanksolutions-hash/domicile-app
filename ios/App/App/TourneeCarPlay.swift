@@ -147,6 +147,10 @@ class CarteCarPlayViewController: UIViewController {
         carte.showsUserLocation = true
         carte.pointOfInterestFilter = .excludingAll
         carte.showsCompass = false
+        carte.showsBuildings = true
+        if #available(iOS 16.0, *) {
+            carte.preferredConfiguration = MKStandardMapConfiguration(elevationStyle: .realistic)
+        }
         view.addSubview(carte)
     }
 }
@@ -189,6 +193,9 @@ final class TourneeCarPlay: NSObject {
     private var recalcul = false
     private var traceRoute: MKPolyline?
     private var marqueur: MKPointAnnotation?
+    /// vue immersive en 3D (caméra inclinée derrière la voiture), gardée sur l'appareil
+    private var vue3D = UserDefaults.standard.object(forKey: "domicile-carplay-3d") as? Bool ?? true
+    private var distanceCam: Double = 450
     /// guidage recopié depuis le téléphone
     private var miroir = false
     private var miroirAttente: PatientCar?
@@ -260,7 +267,7 @@ final class TourneeCarPlay: NSObject {
 
         position.requestWhenInUseAuthorization()
         position.startUpdatingLocation()
-        vue.carte.setUserTrackingMode(.followWithHeading, animated: false)
+        suivre()
         if let p = miroirAttente { lancerMiroir(p) }
     }
 
@@ -297,6 +304,7 @@ final class TourneeCarPlay: NSObject {
             }
         }
         m.mapButtons = [
+            boutonCarte(vue3D ? "map" : "cube") { [weak self] in self?.basculer3D() },
             boutonCarte("location.fill") { [weak self] in self?.recentrer() },
             boutonCarte("plus.magnifyingglass") { [weak self] in self?.zoomer(0.5) },
             boutonCarte("minus.magnifyingglass") { [weak self] in self?.zoomer(2) }
@@ -310,10 +318,50 @@ final class TourneeCarPlay: NSObject {
     }
 
     private func recentrer() {
-        vue.carte.setUserTrackingMode(session != nil ? .followWithHeading : .follow, animated: true)
+        suivre()
+    }
+
+    /// Carte qui suit la voiture : en 3D, caméra inclinée gérée ici ; en 2D, suivi d'Apple.
+    private func suivre() {
+        if vue3D {
+            vue.carte.setUserTrackingMode(.none, animated: false)
+            if let l = dernierePos { suivreCamera(l, duree: 0.6) }
+        } else {
+            let cam = vue.carte.camera.copy() as! MKMapCamera
+            cam.pitch = 0
+            vue.carte.setCamera(cam, animated: false)
+            vue.carte.setUserTrackingMode(.followWithHeading, animated: true)
+        }
+    }
+
+    private func suivreCamera(_ l: CLLocation, duree: TimeInterval = 1) {
+        guard vue3D, !(trajet != nil && session == nil) else { return }  // pas pendant l'aperçu du trajet
+        let cap = (l.course >= 0 && l.speed > 1.5) ? l.course : vue.carte.camera.heading
+        // centre un peu devant la voiture : elle apparaît dans le bas de l'écran
+        let avance = distanceCam * 0.28
+        let r = cap * .pi / 180
+        let lat = l.coordinate.latitude + (avance * cos(r)) / 111_320
+        let lon = l.coordinate.longitude + (avance * sin(r)) / (111_320 * cos(l.coordinate.latitude * .pi / 180))
+        let cam = MKMapCamera(lookingAtCenter: CLLocationCoordinate2D(latitude: lat, longitude: lon),
+                              fromDistance: distanceCam, pitch: 60, heading: cap)
+        UIView.animate(withDuration: duree, delay: 0, options: [.curveLinear, .beginFromCurrentState, .allowUserInteraction]) {
+            self.vue.carte.camera = cam
+        }
+    }
+
+    private func basculer3D() {
+        vue3D.toggle()
+        UserDefaults.standard.set(vue3D, forKey: "domicile-carplay-3d")
+        majBoutons()
+        suivre()
     }
 
     private func zoomer(_ facteur: Double) {
+        if vue3D && !(trajet != nil && session == nil) {
+            distanceCam = min(max(distanceCam * facteur, 150), 20_000)
+            if let l = dernierePos { suivreCamera(l, duree: 0.4) }
+            return
+        }
         let cam = vue.carte.camera.copy() as! MKMapCamera
         cam.centerCoordinateDistance = min(max(cam.centerCoordinateDistance * facteur, 150), 200_000)
         vue.carte.setCamera(cam, animated: true)
@@ -628,7 +676,7 @@ final class TourneeCarPlay: NSObject {
         horsRoute = 0
         construireManoeuvres()
         majBoutons()
-        vue.carte.setUserTrackingMode(.followWithHeading, animated: true)
+        suivre()
         vueTableau.carte.setUserTrackingMode(.followWithHeading, animated: true)
         retardSignale = false
         if let p = cible {
@@ -882,8 +930,8 @@ final class TourneeCarPlay: NSObject {
         effacerTrace()
         position.allowsBackgroundLocationUpdates = false
         voix.stopSpeaking(at: .immediate)
-        vue.carte.setUserTrackingMode(.followWithHeading, animated: true)
         miroir = false
+        suivre()
         majBoutons()
     }
 
@@ -995,6 +1043,7 @@ extension TourneeCarPlay: CLLocationManagerDelegate {
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard let l = locations.last, l.horizontalAccuracy >= 0, l.horizontalAccuracy < 80 else { return }
         dernierePos = l
+        suivreCamera(l)
         suivreGuidage(l)
     }
 }
