@@ -251,6 +251,9 @@ final class TourneeCarPlay: NSObject {
         let m = CPMapTemplate()
         m.mapDelegate = self
         m.automaticallyHidesNavigationBar = false
+        // iOS 26.4 colore le panneau de guidage en rouge : on redemande le gris foncé d'Apple
+        m.guidanceBackgroundColor = UIColor(red: 0.13, green: 0.13, blue: 0.14, alpha: 1)
+        m.tripEstimateStyle = .dark
         modele = m
         majBoutons()
         ic.setRootTemplate(m, animated: false, completion: nil)
@@ -272,7 +275,7 @@ final class TourneeCarPlay: NSObject {
 
     private func majBoutons() {
         guard let m = modele else { return }
-        let tournee = CPBarButton(title: "Tournée") { [weak self] _ in self?.montrerListe() }
+        let tournee = CPBarButton(title: "Mes domiciles") { [weak self] _ in self?.montrerListe() }
         if session != nil, let p = cible {
             let fin = CPBarButton(title: "Arrêter") { [weak self] _ in self?.terminerGuidage(annule: true) }
             m.leadingNavigationBarButtons = [tournee, fin]
@@ -355,40 +358,42 @@ final class TourneeCarPlay: NSObject {
 
     private func montrerListe() {
         guard let ic = interface else { return }
-        let l = CPListTemplate(title: "Tournée", sections: sectionsListe())
+        let l = CPListTemplate(title: "Mes domiciles", sections: sectionsListe())
         listeAffichee = l
         ic.pushTemplate(l, animated: true, completion: nil)
     }
 
-    /// Fiche du patient : y aller, appeler, message, urgent.
+    /// Fiche du patient (y aller, appeler, message, urgent), avec la flèche retour de CarPlay.
     private func fiche(_ p: PatientCar, rang: Int) {
         guard let ic = interface else { return }
-        var actions: [CPAlertAction] = [
-            CPAlertAction(title: "Y aller", style: .default) { [weak self] _ in
-                ic.dismissTemplate(animated: true, completion: nil)
-                self?.choisir(p)
-            }
-        ]
+        func ligne(_ texte: String, _ symbole: String, _ couleur: UIColor = .white, _ action: @escaping () -> Void) -> CPListItem {
+            let it = CPListItem(text: texte, detailText: nil,
+                                image: UIImage(systemName: symbole)?.withTintColor(couleur, renderingMode: .alwaysOriginal))
+            it.handler = { _, fini in action(); fini() }
+            return it
+        }
+        let vert = UIColor(red: 0.20, green: 0.78, blue: 0.35, alpha: 1)
+        var items = [ligne("Y aller", "location.fill", vert) { [weak self] in self?.choisir(p) }]
         if !p.tel.isEmpty {
-            actions.append(CPAlertAction(title: "Appeler", style: .default) { [weak self] _ in
-                ic.dismissTemplate(animated: true, completion: nil)
+            items.append(ligne("Appeler", "phone.fill", vert) { [weak self] in
+                ic.popToRootTemplate(animated: true, completion: nil)
+                self?.listeAffichee = nil
                 self?.appeler(p)
             })
-            actions.append(CPAlertAction(title: "Message", style: .default) { [weak self] _ in
-                ic.dismissTemplate(animated: true, completion: nil)
+            items.append(ligne("Message", "message.fill") { [weak self] in
+                ic.popToRootTemplate(animated: true, completion: nil)
+                self?.listeAffichee = nil
                 self?.proposerMessage(p)
             })
         }
-        actions.append(CPAlertAction(title: p.urgent ? "Retirer urgent" : "Urgent", style: p.urgent ? .default : .destructive) { [weak self] _ in
-            ic.dismissTemplate(animated: true, completion: nil)
+        let rouge = UIColor(red: 0.90, green: 0.28, blue: 0.30, alpha: 1)
+        items.append(ligne(p.urgent ? "Retirer urgent" : "Urgent", "exclamationmark.circle.fill", p.urgent ? .white : rouge) { [weak self] in
             self?.plugin?.basculerUrgent(p.id)
-        })
-        actions.append(CPAlertAction(title: "Annuler", style: .cancel) { _ in
-            ic.dismissTemplate(animated: true, completion: nil)
+            ic.popTemplate(animated: true, completion: nil)
         })
         let detail = [p.adresse, p.note].filter { !$0.isEmpty }.joined(separator: " · ")
-        ic.presentTemplate(CPActionSheetTemplate(title: p.titre(rang), message: detail, actions: actions),
-                           animated: true, completion: nil)
+        let t = CPListTemplate(title: p.titre(rang), sections: [CPListSection(items: items, header: detail.isEmpty ? nil : detail, sectionIndexTitle: nil)])
+        ic.pushTemplate(t, animated: true, completion: nil)
     }
 
     // MARK: Appel et message
@@ -441,25 +446,48 @@ final class TourneeCarPlay: NSObject {
         c.scheme = "sms"
         c.path = numero(attente.0)
         c.queryItems = [URLQueryItem(name: "body", value: attente.1)]
-        if let url = c.url { scene?.open(url, options: nil, completionHandler: nil) }
+        guard let url = c.url else { return }
+        // CarPlay n'ouvre pas toujours Messages : sinon le message est préparé sur le téléphone.
+        let surTelephone = { [weak self] in
+            UIApplication.shared.open(url, options: [:]) { ok in
+                self?.parler(ok ? "Message prêt sur le téléphone. Touchez Envoyer une fois à l'arrêt." : "Impossible d'ouvrir Messages.")
+            }
+        }
+        if let sc = scene {
+            sc.open(url, options: nil) { ok in DispatchQueue.main.async { if !ok { surTelephone() } } }
+        } else {
+            surTelephone()
+        }
+    }
+
+    /// Micro et reconnaissance vocale demandés sur le téléphone, avant de rouler.
+    func demanderEcoute() {
+        if SFSpeechRecognizer.authorizationStatus() == .notDetermined {
+            SFSpeechRecognizer.requestAuthorization { _ in
+                DispatchQueue.main.async { AVAudioSession.sharedInstance().requestRecordPermission { _ in } }
+            }
+        } else if AVAudioSession.sharedInstance().recordPermission == .undetermined {
+            AVAudioSession.sharedInstance().requestRecordPermission { _ in }
+        }
     }
 
     private func ecouterReponse() {
-        guard smsEnAttente != nil, let reco = reco, reco.isAvailable else { return }
-        SFSpeechRecognizer.requestAuthorization { [weak self] etat in
-            DispatchQueue.main.async {
-                guard etat == .authorized else { return }
-                AVAudioSession.sharedInstance().requestRecordPermission { ok in
-                    DispatchQueue.main.async { if ok { self?.demarrerEcoute(reco) } }
-                }
-            }
+        guard smsEnAttente != nil else { return }
+        guard let reco = reco, reco.isAvailable,
+              SFSpeechRecognizer.authorizationStatus() == .authorized,
+              AVAudioSession.sharedInstance().recordPermission == .granted else {
+            // autorisation absente : la demande s'afficherait sur le téléphone, pas dans la voiture
+            parler("Je ne peux pas écouter. Touchez Envoyer ou Annuler.")
+            demanderEcoute()
+            return
         }
+        demarrerEcoute(reco)
     }
 
     private func demarrerEcoute(_ reco: SFSpeechRecognizer) {
         guard smsEnAttente != nil else { return }
         let s = AVAudioSession.sharedInstance()
-        try? s.setCategory(.playAndRecord, mode: .measurement, options: [.duckOthers, .allowBluetooth, .defaultToSpeaker])
+        try? s.setCategory(.playAndRecord, mode: .default, options: [.duckOthers, .allowBluetooth])
         try? s.setActive(true)
         let d = SFSpeechAudioBufferRecognitionRequest()
         d.shouldReportPartialResults = true
@@ -474,13 +502,18 @@ final class TourneeCarPlay: NSObject {
             let t = res?.bestTranscription.formattedString.lowercased() ?? ""
             DispatchQueue.main.async {
                 guard let self = self, self.smsEnAttente != nil else { return }
-                if ["oui", "envoie", "envoyer", "vas-y"].contains(where: { t.contains($0) }) { self.confirmerMessage(true) }
-                else if ["non", "annule", "stop"].contains(where: { t.contains($0) }) { self.confirmerMessage(false) }
-                else if err != nil { self.arreterEcoute() }
+                let mots = t.split(whereSeparator: { !$0.isLetter && $0 != "-" }).map(String.init)
+                if mots.contains(where: { ["oui", "ouais", "envoie", "envoyer", "vas-y", "ok", "d'accord"].contains($0) }) { self.confirmerMessage(true) }
+                else if mots.contains(where: { ["non", "annule", "annuler", "stop"].contains($0) }) { self.confirmerMessage(false) }
+                else if err != nil { self.arreterEcoute(); self.parler("Je n'ai pas compris. Touchez Envoyer ou Annuler.") }
             }
         }
         minuteurReco?.invalidate()
-        minuteurReco = Timer.scheduledTimer(withTimeInterval: 8, repeats: false) { [weak self] _ in self?.arreterEcoute() }
+        minuteurReco = Timer.scheduledTimer(withTimeInterval: 8, repeats: false) { [weak self] _ in
+            guard let self = self, self.smsEnAttente != nil else { return }
+            self.arreterEcoute()
+            self.parler("Je n'ai pas entendu. Touchez Envoyer ou Annuler.")
+        }
     }
 
     private func arreterEcoute() {
@@ -903,6 +936,7 @@ final class TourneeCarPlay: NSObject {
     /// Le téléphone guide vers `p` (nil : guidage arrêté) ; CarPlay affiche le même trajet.
     func guidageTelephone(_ p: PatientCar?) {
         miroirAttente = p
+        if p != nil { demanderEcoute() }
         guard connecte else { return }
         if let p = p {
             lancerMiroir(p)
