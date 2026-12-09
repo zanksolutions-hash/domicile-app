@@ -422,24 +422,7 @@ final class CarteNativeVue: MKMapView, MKMapViewDelegate, UIGestureRecognizerDel
                 UIBezierPath(ovalIn: CGRect(x: (16 - 5.5) * s, y: (15.5 - 5.5) * s, width: 11 * s, height: 11 * s)).fill()
             }
         case "fleche":
-            i = UIGraphicsImageRenderer(size: CGSize(width: 64, height: 64)).image { _ in
-                UIColor(red: 0.184, green: 0.435, blue: 0.929, alpha: 0.22).setFill()
-                UIBezierPath(ovalIn: CGRect(x: 0, y: 0, width: 64, height: 64)).fill()
-                let s = 44.0 / 24.0, o = 10.0
-                let p = UIBezierPath()
-                p.move(to: CGPoint(x: o + 12 * s, y: o + 3.5 * s))
-                p.addLine(to: CGPoint(x: o + 18.5 * s, y: o + 19.5 * s))
-                p.addLine(to: CGPoint(x: o + 12 * s, y: o + 15.7 * s))
-                p.addLine(to: CGPoint(x: o + 5.5 * s, y: o + 19.5 * s))
-                p.close()
-                UIColor(red: 0.184, green: 0.435, blue: 0.929, alpha: 1).setFill()
-                p.fill()
-                UIColor.white.setStroke()
-                p.lineWidth = 2 * s
-                p.lineJoinStyle = .round
-                p.stroke()
-                p.fill()
-            }
+            i = pointeurDomicile()
         case "pointe":
             i = UIGraphicsImageRenderer(size: CGSize(width: 34, height: 34)).image { _ in
                 let s = 34.0 / 24.0
@@ -843,5 +826,28 @@ public class CarteNativePlugin: CAPPlugin, CAPBridgedPlugin {
             (self.bridge?.webView as? WebCarte)?.zones = l
             call.resolve()
         }
+    }
+}
+
+
+/// Pointeur de position de Domicile, le même sur le téléphone et sur CarPlay :
+/// flèche noire bordée de blanc (lisible de jour comme de nuit) sur un halo vert.
+func pointeurDomicile() -> UIImage {
+    UIGraphicsImageRenderer(size: CGSize(width: 64, height: 64)).image { _ in
+        UIColor(red: 0.184, green: 0.62, blue: 0.357, alpha: 0.24).setFill()
+        UIBezierPath(ovalIn: CGRect(x: 0, y: 0, width: 64, height: 64)).fill()
+        let s = 44.0 / 24.0, o = 10.0
+        let p = UIBezierPath()
+        p.move(to: CGPoint(x: o + 12 * s, y: o + 3.5 * s))
+        p.addLine(to: CGPoint(x: o + 18.5 * s, y: o + 19.5 * s))
+        p.addLine(to: CGPoint(x: o + 12 * s, y: o + 15.7 * s))
+        p.addLine(to: CGPoint(x: o + 5.5 * s, y: o + 19.5 * s))
+        p.close()
+        UIColor.white.setStroke()
+        p.lineWidth = 2.4 * s
+        p.lineJoinStyle = .round
+        p.stroke()
+        UIColor(red: 0.102, green: 0.102, blue: 0.102, alpha: 1).setFill()
+        p.fill()
     }
 }

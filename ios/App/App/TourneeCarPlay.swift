@@ -221,6 +221,8 @@ final class TourneeCarPlay: NSObject {
     private var manoeuvres: [CPManeuver] = []
     private var annonceProche = false
     private var annonceLoin = false
+    /// sens de la marche, pour orienter la flèche de position
+    var capPointeur: Double = 0
     private var annonceFinale = false
     private var horsRoute = 0
     private var recalcul = false
@@ -1162,6 +1164,9 @@ extension TourneeCarPlay: CLLocationManagerDelegate {
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard let l = locations.last, l.horizontalAccuracy >= 0, l.horizontalAccuracy < 80 else { return }
         dernierePos = l
+        if l.course >= 0 && l.speed > 1 { capPointeur = l.course }
+        orienterPointeur(vue.carte)
+        if vueTableau.isViewLoaded { orienterPointeur(vueTableau.carte) }
         suivreCamera(l)
         suivreGuidage(l)
     }
@@ -1176,6 +1181,28 @@ extension TourneeCarPlay: MKMapViewDelegate {
         r.lineCap = .round
         r.lineJoin = .round
         return r
+    }
+
+    /// Position : la flèche de Domicile à la place du rond bleu d'Apple.
+    func mapView(_ mapView: MKMapView, viewFor annotation: MKAnnotation) -> MKAnnotationView? {
+        guard annotation is MKUserLocation else { return nil }
+        let v = mapView.dequeueReusableAnnotationView(withIdentifier: "moi") ?? MKAnnotationView(annotation: annotation, reuseIdentifier: "moi")
+        v.annotation = annotation
+        v.image = pointeurDomicile()
+        v.canShowCallout = false
+        v.zPriority = .max
+        v.transform = CGAffineTransform(rotationAngle: CGFloat((capPointeur - mapView.camera.heading) * .pi / 180))
+        return v
+    }
+
+    func mapViewDidChangeVisibleRegion(_ mapView: MKMapView) {
+        orienterPointeur(mapView)
+    }
+
+    /// La flèche pointe dans le sens de la marche, quelle que soit l'orientation de la carte.
+    func orienterPointeur(_ carte: MKMapView) {
+        guard let v = carte.view(for: carte.userLocation) else { return }
+        v.transform = CGAffineTransform(rotationAngle: CGFloat((capPointeur - carte.camera.heading) * .pi / 180))
     }
 }
 
