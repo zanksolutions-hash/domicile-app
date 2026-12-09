@@ -449,6 +449,7 @@ final class Guidage: NSObject, CLLocationManagerDelegate {
             gps.showsBackgroundLocationIndicator = true
         }
         gps.startUpdatingLocation()
+        TourneeCarPlay.shared.guidageTelephone(pourCarPlay())
         if o.simulation {
             DispatchQueue.main.asyncAfter(deadline: .now() + 4) { [weak self] in
                 guard let s = self, !s.arrete, s.simDepart == nil else { return }
@@ -457,10 +458,21 @@ final class Guidage: NSObject, CLLocationManagerDelegate {
         }
     }
 
+    /// Destination recopiée dans CarPlay (nom et confidentialité repris de la liste envoyée à CarPlay)
+    private func pourCarPlay() -> PatientCar {
+        let connu = TourneeCarPlay.shared.patients.first { $0.id == o.id }
+        return PatientCar(id: o.id.isEmpty ? "telephone" : o.id,
+                          nom: connu?.nom ?? (o.nom.isEmpty ? o.titre : o.nom),
+                          adresse: o.adresse, lat: o.dest.latitude, lon: o.dest.longitude,
+                          tel: o.tel, urgent: connu?.urgent ?? false, masque: connu?.masque ?? false,
+                          note: connu?.note ?? "", creneau: connu?.creneau ?? "")
+    }
+
     /// Arrête tout ; `etat` est renvoyé à la page (stop, fait, suivant) sauf si c'est elle qui a demandé l'arrêt.
     func arreter(etat: String?, extra: [String: Any] = [:]) {
         guard !arrete else { return }
         arrete = true
+        TourneeCarPlay.shared.guidageTelephone(nil)
         gps.stopUpdatingLocation()
         gps.allowsBackgroundLocationUpdates = false
         minuterie?.invalidate()

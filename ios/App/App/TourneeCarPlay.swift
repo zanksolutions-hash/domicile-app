@@ -189,6 +189,9 @@ final class TourneeCarPlay: NSObject {
     private var recalcul = false
     private var traceRoute: MKPolyline?
     private var marqueur: MKPointAnnotation?
+    /// guidage recopié depuis le téléphone
+    private var miroir = false
+    private var miroirAttente: PatientCar?
 
     private let voix = AVSpeechSynthesizer()
     private var apresParole: (() -> Void)?
@@ -254,7 +257,8 @@ final class TourneeCarPlay: NSObject {
 
         position.requestWhenInUseAuthorization()
         position.startUpdatingLocation()
-        vue.carte.setUserTrackingMode(.follow, animated: false)
+        vue.carte.setUserTrackingMode(.followWithHeading, animated: false)
+        if let p = miroirAttente { lancerMiroir(p) }
     }
 
     func deconnecter() {
@@ -500,6 +504,7 @@ final class TourneeCarPlay: NSObject {
         if ic.templates.count > 1 { ic.popToRootTemplate(animated: true, completion: nil) }
         listeAffichee = nil
         if session != nil { terminerGuidage(annule: true) }
+        miroir = false
         cible = p
         calculer(vers: p) { [weak self] r in
             guard let self = self else { return }
@@ -594,8 +599,8 @@ final class TourneeCarPlay: NSObject {
         vueTableau.carte.setUserTrackingMode(.followWithHeading, animated: true)
         retardSignale = false
         if let p = cible {
-            parler("En route vers \(p.nomGuidage).")
-            if let e = etapes.first, !e.instructions.isEmpty { parler(e.instructions) }
+            annoncer("En route vers \(p.nomGuidage).")
+            if let e = etapes.first, !e.instructions.isEmpty { annoncer(e.instructions) }
             if let m = modele {
                 let ok = CPAlertAction(title: "OK", style: .cancel) { _ in m.dismissNavigationAlert(animated: true, completion: { _ in }) }
                 let appel = CPAlertAction(title: "Appeler", style: .default) { [weak self] _ in
@@ -665,13 +670,13 @@ final class TourneeCarPlay: NSObject {
             etapeIdx += 1
             afficherEtape()
             let e = etapes[etapeIdx]
-            if !e.instructions.isEmpty && e.distance > 400 { parler(e.instructions) }
+            if !e.instructions.isEmpty && e.distance > 400 { annoncer(e.instructions) }
             reste = pos.distance(from: dernierPoint(e.polyline))
         }
         let e = etapes[etapeIdx]
         if !annonceProche && reste < seuilAnnonce(pos.speed) && !e.instructions.isEmpty && etapeIdx > 0 {
             annonceProche = true
-            parler("Dans \(arrondi(reste)) mètres, \(premiereLettreMin(e.instructions))")
+            annoncer("Dans \(arrondi(reste)) mètres, \(premiereLettreMin(e.instructions))")
         }
 
         session?.updateEstimates(estimation(reste, 0), for: manoeuvres[etapeIdx])
@@ -710,7 +715,7 @@ final class TourneeCarPlay: NSObject {
             self.etapeIdx = 0
             self.construireManoeuvres()
             self.afficherEtape()
-            self.parler("Nouvel itinéraire.")
+            self.annoncer("Nouvel itinéraire.")
         }
     }
 
@@ -718,6 +723,11 @@ final class TourneeCarPlay: NSObject {
         guard let p = cible, let m = modele else { return }
         session?.finishTrip()
         session = nil
+        if miroir {
+            // le téléphone affiche l'arrivée (Visite faite, Fermer)
+            terminerGuidage(annule: false)
+            return
+        }
         if p.id == "retour" {
             session = nil
             parler("Vous êtes \(fem ? "arrivée" : "arrivé"). Bonne fin de journée.")
@@ -839,7 +849,8 @@ final class TourneeCarPlay: NSObject {
         effacerTrace()
         position.allowsBackgroundLocationUpdates = false
         voix.stopSpeaking(at: .immediate)
-        vue.carte.setUserTrackingMode(.follow, animated: true)
+        vue.carte.setUserTrackingMode(.followWithHeading, animated: true)
+        miroir = false
         majBoutons()
     }
 
@@ -881,6 +892,46 @@ final class TourneeCarPlay: NSObject {
     }
 
     // MARK: Voix
+
+    /// Consigne de route : muette quand le téléphone guide déjà (sa voix passe par la voiture).
+    private func annoncer(_ texte: String) {
+        if !miroir { parler(texte) }
+    }
+
+    // MARK: Guidage lancé sur le téléphone
+
+    /// Le téléphone guide vers `p` (nil : guidage arrêté) ; CarPlay affiche le même trajet.
+    func guidageTelephone(_ p: PatientCar?) {
+        miroirAttente = p
+        guard connecte else { return }
+        if let p = p {
+            lancerMiroir(p)
+        } else if miroir {
+            terminerGuidage(annule: true)
+        }
+    }
+
+    private func lancerMiroir(_ p: PatientCar) {
+        guard let ic = interface, modele != nil else { return }
+        if ic.templates.count > 1 { ic.popToRootTemplate(animated: false, completion: nil) }
+        listeAffichee = nil
+        if session != nil { terminerGuidage(annule: true) }
+        miroir = true
+        cible = p
+        calculer(vers: p) { [weak self] r in
+            guard let self = self, self.miroir, self.cible == p, let r = r else { return }
+            self.route = r
+            self.dessiner(r, p)
+            let dest = MKMapItem(placemark: MKPlacemark(coordinate: p.coord))
+            dest.name = p.masque ? "Prochaine visite" : p.nom
+            let choix = CPRouteChoice(summaryVariants: [self.resume(r)],
+                                      additionalInformationVariants: [p.adresse],
+                                      selectionSummaryVariants: [dest.name ?? ""])
+            let t = CPTrip(origin: MKMapItem.forCurrentLocation(), destination: dest, routeChoices: [choix])
+            self.trajet = t
+            self.demarrer(t)
+        }
+    }
 
     private func parler(_ texte: String, puis: (() -> Void)? = nil) {
         apresParole = puis
