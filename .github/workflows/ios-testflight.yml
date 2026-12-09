@@ -102,8 +102,17 @@ jobs:
           # signatures d'origine des bibliothèques fournies toutes faites : oubliées, pour que l'envoi les re-signe
           ls "$RUNNER_TEMP/App.xcarchive" "$RUNNER_TEMP/App.xcarchive/Signatures" 2>/dev/null || true
           rm -rf "$RUNNER_TEMP/App.xcarchive/Signatures"
+          # chaque bibliothèque signée une par une (signature provisoire ordinaire, à la place de celle de l'éditeur
+          # de liens que l'envoi ne remplace pas), puis l'appli
+          for F in "$APP"/Frameworks/*.framework; do
+            echo "--- $(basename "$F") avant"; codesign -dvv "$F" 2>&1 | grep -E "Identifier|Signature|flags|Format" || echo "non signé"
+            codesign --remove-signature "$F" 2>&1 || true
+            ID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$F/Info.plist")
+            codesign --force --sign - --timestamp=none --identifier "$ID" "$F"
+            echo "--- $(basename "$F") après"; codesign -dvv "$F" 2>&1 | grep -E "Identifier|Signature|flags|Format"
+            codesign --verify --strict "$F"
+          done
           codesign --force --deep --sign - --timestamp=none "$APP"
-          for F in "$APP"/Frameworks/*.framework; do codesign -dvv "$F" 2>&1 | grep -E "Identifier|Signature|TeamIdentifier|Format" || true; done
           codesign --force --sign - --timestamp=none --entitlements ios/App/App/App.entitlements "$APP"
           codesign -d --entitlements - "$APP" 2>/dev/null | grep -q carplay-maps
 
