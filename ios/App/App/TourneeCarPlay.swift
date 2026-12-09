@@ -268,7 +268,12 @@ final class TourneeCarPlay: NSObject {
         position.requestWhenInUseAuthorization()
         position.startUpdatingLocation()
         suivre()
-        if let p = miroirAttente { lancerMiroir(p) }
+        // le téléphone revient à la liste des visites ; un guidage en cours passe à la voiture
+        plugin?.notifyListeners("ecran", data: ["etat": "on"])
+        if let p = miroirAttente {
+            lancerMiroir(p, relais: true)
+            surRelais?()
+        }
     }
 
     func deconnecter() {
@@ -982,26 +987,33 @@ final class TourneeCarPlay: NSObject {
     // MARK: Guidage lancé sur le téléphone
 
     /// Le téléphone guide vers `p` (nil : guidage arrêté) ; CarPlay affiche le même trajet.
-    func guidageTelephone(_ p: PatientCar?) {
+    /// appelé par le guidage du téléphone pour lui rendre la main quand CarPlay le reprend
+    var surRelais: (() -> Void)?
+
+    /// Guidage lancé sur le téléphone. Renvoie vrai si CarPlay le reprend (le téléphone s'arrête alors).
+    @discardableResult
+    func guidageTelephone(_ p: PatientCar?) -> Bool {
         miroirAttente = p
         if p != nil { demanderEcoute() }
-        guard connecte else { return }
+        guard connecte else { return false }
         if let p = p {
-            lancerMiroir(p)
+            lancerMiroir(p, relais: true)
+            return true
         } else if miroir {
             terminerGuidage(annule: true)
         }
+        return false
     }
 
-    private func lancerMiroir(_ p: PatientCar) {
+    private func lancerMiroir(_ p: PatientCar, relais: Bool = false) {
         guard let ic = interface, modele != nil else { return }
         if ic.templates.count > 1 { ic.popToRootTemplate(animated: false, completion: nil) }
         listeAffichee = nil
         if session != nil { terminerGuidage(annule: true) }
-        miroir = true
+        miroir = !relais
         cible = p
         calculer(vers: p) { [weak self] r in
-            guard let self = self, self.miroir, self.cible == p, let r = r else { return }
+            guard let self = self, relais || self.miroir, self.cible == p, let r = r else { return }
             self.route = r
             self.dessiner(r, p)
             let dest = MKMapItem(placemark: MKPlacemark(coordinate: p.coord))

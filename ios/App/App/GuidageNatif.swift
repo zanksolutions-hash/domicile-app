@@ -449,7 +449,12 @@ final class Guidage: NSObject, CLLocationManagerDelegate {
             gps.showsBackgroundLocationIndicator = true
         }
         gps.startUpdatingLocation()
-        TourneeCarPlay.shared.guidageTelephone(pourCarPlay())
+        // CarPlay branché : la voiture guide (voix comprise), le téléphone revient à la liste des visites
+        if TourneeCarPlay.shared.guidageTelephone(pourCarPlay()) {
+            DispatchQueue.main.async { [weak self] in self?.arreter(etat: "carplay") }
+            return
+        }
+        TourneeCarPlay.shared.surRelais = { [weak self] in self?.arreter(etat: "carplay") }
         if o.simulation {
             DispatchQueue.main.asyncAfter(deadline: .now() + 4) { [weak self] in
                 guard let s = self, !s.arrete, s.simDepart == nil else { return }
@@ -472,6 +477,7 @@ final class Guidage: NSObject, CLLocationManagerDelegate {
     func arreter(etat: String?, extra: [String: Any] = [:]) {
         guard !arrete else { return }
         arrete = true
+        TourneeCarPlay.shared.surRelais = nil
         TourneeCarPlay.shared.guidageTelephone(nil)
         gps.stopUpdatingLocation()
         gps.allowsBackgroundLocationUpdates = false
