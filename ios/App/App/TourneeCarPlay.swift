@@ -373,13 +373,13 @@ final class TourneeCarPlay: NSObject {
     private func suivreCamera(_ l: CLLocation, duree: TimeInterval = 1) {
         guard vue3D, !(trajet != nil && session == nil) else { return }  // pas pendant l'aperçu du trajet
         let cap = (l.course >= 0 && l.speed > 1.5) ? l.course : vue.carte.camera.heading
-        // centre un peu devant la voiture : elle apparaît dans le bas de l'écran
-        let avance = distanceCam * 0.28
+        // centre un peu devant la voiture : elle apparaît vers le tiers bas de l'écran, comme dans Plans
+        let avance = distanceCam * 0.14
         let r = cap * .pi / 180
         let lat = l.coordinate.latitude + (avance * cos(r)) / 111_320
         let lon = l.coordinate.longitude + (avance * sin(r)) / (111_320 * cos(l.coordinate.latitude * .pi / 180))
         let cam = MKMapCamera(lookingAtCenter: CLLocationCoordinate2D(latitude: lat, longitude: lon),
-                              fromDistance: distanceCam, pitch: 60, heading: cap)
+                              fromDistance: distanceCam, pitch: 55, heading: cap)
         UIView.animate(withDuration: duree, delay: 0, options: [.curveLinear, .beginFromCurrentState, .allowUserInteraction]) {
             self.vue.carte.camera = cam
         }
@@ -741,13 +741,37 @@ final class TourneeCarPlay: NSObject {
             let mn = CPManeuver()
             var texte = e.instructions.isEmpty ? "Continuer" : e.instructions
             if e == etapes.last, let p = cible { texte = p.masque ? "Arrivée à destination" : "Arrivée chez \(p.nom)" }
-            mn.instructionVariants = [texte]
+            // panneau compact : la flèche dit le geste, le texte ne garde que la rue (la voix dit la phrase entière)
+            mn.instructionVariants = [court(texte)]
             if let img = UIImage(systemName: symbole(texte)) {
                 mn.symbolImage = img
             }
             mn.initialTravelEstimates = estimation(e.distance, 0)
             return mn
         }
+    }
+
+    /// Consigne raccourcie pour le panneau : « Rue de la Station », « 2e sortie · N90 », « Arrivée ».
+    private func court(_ t: String) -> String {
+        let s = t.trimmingCharacters(in: CharacterSet(charactersIn: " ."))
+        let bas = s.lowercased()
+        if bas.hasPrefix("arrivée") { return s.count > 28 ? "Arrivée" : s }
+        var rue = ""
+        for cle in [" sur ", " vers ", " en direction de "] {
+            if let r = s.range(of: cle, options: [.caseInsensitive, .backwards]) {
+                rue = String(s[r.upperBound...]).trimmingCharacters(in: .whitespaces)
+                if cle != " sur " { rue = "vers " + rue }
+                break
+            }
+        }
+        if bas.contains("rond-point") || bas.contains("giratoire"),
+           let r = bas.range(of: "[0-9]+(re|e|ème|ere|ère)? sortie", options: .regularExpression) {
+            let n = bas[r].prefix { $0.isNumber }
+            let sortie = n == "1" ? "1re sortie" : "\(n)e sortie"
+            return rue.isEmpty ? sortie : sortie + " · " + rue
+        }
+        if bas.contains("demi-tour") { return "Demi-tour" }
+        return rue.isEmpty ? s : rue
     }
 
     private func symbole(_ t: String) -> String {
@@ -765,7 +789,8 @@ final class TourneeCarPlay: NSObject {
 
     private func afficherEtape() {
         guard let s = session, etapeIdx < manoeuvres.count else { return }
-        s.upcomingManeuvers = Array(manoeuvres[etapeIdx..<min(etapeIdx + 2, manoeuvres.count)])
+        // une seule consigne à l'écran : le panneau prend deux fois moins de place
+        s.upcomingManeuvers = [manoeuvres[etapeIdx]]
         annonceProche = false
     }
 
