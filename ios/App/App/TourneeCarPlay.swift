@@ -231,6 +231,9 @@ final class TourneeCarPlay: NSObject {
     /// vue immersive en 3D (caméra inclinée derrière la voiture), gardée sur l'appareil
     private var vue3D = UserDefaults.standard.object(forKey: "domicile-carplay-3d") as? Bool ?? true
     private var distanceCam: Double = 450
+    /// pincement en cours : la caméra ne suit plus la voiture le temps du geste
+    fileprivate var pincement = false
+    fileprivate var distanceBase: Double = 450
     /// guidage recopié depuis le téléphone
     private var miroir = false
     private var miroirAttente: PatientCar?
@@ -345,9 +348,7 @@ final class TourneeCarPlay: NSObject {
         }
         m.mapButtons = [
             boutonCarte(vue3D ? "map" : "cube") { [weak self] in self?.basculer3D() },
-            boutonCarte("location.fill") { [weak self] in self?.recentrer() },
-            boutonCarte("plus.magnifyingglass") { [weak self] in self?.zoomer(0.5) },
-            boutonCarte("minus.magnifyingglass") { [weak self] in self?.zoomer(2) }
+            boutonCarte("location.fill") { [weak self] in self?.recentrer() }
         ]
     }
 
@@ -361,29 +362,23 @@ final class TourneeCarPlay: NSObject {
         suivre()
     }
 
-    /// Carte qui suit la voiture : en 3D, caméra inclinée gérée ici ; en 2D, suivi d'Apple.
+    /// Carte qui suit la voiture, caméra gérée ici en 3D comme en 2D (la boussole d'Apple faisait
+    /// trembler la carte et la flèche à l'arrêt).
     private func suivre() {
-        if vue3D {
-            vue.carte.setUserTrackingMode(.none, animated: false)
-            if let l = dernierePos { suivreCamera(l, duree: 0.6) }
-        } else {
-            let cam = vue.carte.camera.copy() as! MKMapCamera
-            cam.pitch = 0
-            vue.carte.setCamera(cam, animated: false)
-            vue.carte.setUserTrackingMode(.followWithHeading, animated: true)
-        }
+        vue.carte.setUserTrackingMode(.none, animated: false)
+        if let l = dernierePos { suivreCamera(l, duree: 0.6) }
     }
 
     private func suivreCamera(_ l: CLLocation, duree: TimeInterval = 1) {
-        guard vue3D, !(trajet != nil && session == nil) else { return }  // pas pendant l'aperçu du trajet
-        let cap = (l.course >= 0 && l.speed > 1.5) ? l.course : vue.carte.camera.heading
+        guard !(trajet != nil && session == nil), !pincement else { return }  // pas pendant l'aperçu du trajet ni un pincement
+        let cap = capPointeur
         // centre un peu devant la voiture : elle apparaît vers le tiers bas de l'écran, comme dans Plans
-        let avance = distanceCam * 0.12
+        let avance = vue3D ? distanceCam * 0.12 : distanceCam * 0.08
         let r = cap * .pi / 180
         let lat = l.coordinate.latitude + (avance * cos(r)) / 111_320
         let lon = l.coordinate.longitude + (avance * sin(r)) / (111_320 * cos(l.coordinate.latitude * .pi / 180))
         let cam = MKMapCamera(lookingAtCenter: CLLocationCoordinate2D(latitude: lat, longitude: lon),
-                              fromDistance: distanceCam, pitch: 55, heading: cap)
+                              fromDistance: distanceCam, pitch: vue3D ? 55 : 0, heading: cap)
         UIView.animate(withDuration: duree, delay: 0, options: [.curveLinear, .beginFromCurrentState, .allowUserInteraction]) {
             self.vue.carte.camera = cam
         }
@@ -396,15 +391,24 @@ final class TourneeCarPlay: NSObject {
         suivre()
     }
 
-    private func zoomer(_ facteur: Double) {
-        if vue3D && !(trajet != nil && session == nil) {
-            distanceCam = min(max(distanceCam * facteur, 150), 20_000)
-            if let l = dernierePos { suivreCamera(l, duree: 0.4) }
+    /// Pincement sur l'écran de la voiture : `echelle` > 1 rapproche, < 1 éloigne.
+    fileprivate func pincer(_ echelle: CGFloat) {
+        guard echelle > 0 else { return }
+        if !(trajet != nil && session == nil) {
+            distanceCam = min(max(distanceBase / Double(echelle), 150), 20_000)
+            if let l = dernierePos {
+                let cap = capPointeur, avance = vue3D ? distanceCam * 0.12 : distanceCam * 0.08, r = cap * .pi / 180
+                let c = l.coordinate
+                vue.carte.camera = MKMapCamera(lookingAtCenter: CLLocationCoordinate2D(
+                    latitude: c.latitude + (avance * cos(r)) / 111_320,
+                    longitude: c.longitude + (avance * sin(r)) / (111_320 * cos(c.latitude * .pi / 180))),
+                    fromDistance: distanceCam, pitch: vue3D ? 55 : 0, heading: cap)
+            }
             return
         }
         let cam = vue.carte.camera.copy() as! MKMapCamera
-        cam.centerCoordinateDistance = min(max(cam.centerCoordinateDistance * facteur, 150), 200_000)
-        vue.carte.setCamera(cam, animated: true)
+        cam.centerCoordinateDistance = min(max(distanceBase / Double(echelle), 150), 200_000)
+        vue.carte.camera = cam
     }
 
     // MARK: Liste de la tournée
@@ -727,7 +731,7 @@ final class TourneeCarPlay: NSObject {
         construireManoeuvres()
         majBoutons()
         suivre()
-        vueTableau.carte.setUserTrackingMode(.followWithHeading, animated: true)
+        vueTableau.carte.setUserTrackingMode(.follow, animated: true)  // nord en haut : pas de tremblement de boussole
         retardSignale = false
         if let p = cible {
             annoncer("En route vers \(p.nomGuidage).")
@@ -1151,6 +1155,23 @@ final class TourneeCarPlay: NSObject {
 // MARK: - Délégués
 
 extension TourneeCarPlay: CPMapTemplateDelegate {
+    // Pincer pour zoomer (écrans de voiture multitouch, iOS 26), en 2D comme en 3D.
+    @available(iOS 26.0, *)
+    func mapTemplateDidBeginZoomGesture(_ mapTemplate: CPMapTemplate) {
+        pincement = true
+        distanceBase = (trajet != nil && session == nil) ? vue.carte.camera.centerCoordinateDistance : distanceCam
+    }
+
+    @available(iOS 26.0, *)
+    func mapTemplate(_ mapTemplate: CPMapTemplate, didUpdateZoomGestureWithCenter center: CGPoint, scale: CGFloat, velocity: CGFloat) {
+        pincer(scale)
+    }
+
+    @available(iOS 26.0, *)
+    func mapTemplate(_ mapTemplate: CPMapTemplate, didEndZoomGestureWithVelocity velocity: CGFloat) {
+        pincement = false
+    }
+
     func mapTemplate(_ mapTemplate: CPMapTemplate, startedTrip trip: CPTrip, using routeChoice: CPRouteChoice) {
         demarrer(trip)
     }
@@ -1164,7 +1185,8 @@ extension TourneeCarPlay: CLLocationManagerDelegate {
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard let l = locations.last, l.horizontalAccuracy >= 0, l.horizontalAccuracy < 80 else { return }
         dernierePos = l
-        if l.course >= 0 && l.speed > 1 { capPointeur = l.course }
+        // cap seulement en roulant franchement (au-delà de 9 km/h) : à l'arrêt, le GPS donne un cap au hasard
+        if l.course >= 0 && l.speed > 2.5 && (l.courseAccuracy < 0 || l.courseAccuracy < 25) { capPointeur = l.course }
         orienterPointeur(vue.carte)
         if vueTableau.isViewLoaded { orienterPointeur(vueTableau.carte) }
         suivreCamera(l)
@@ -1176,7 +1198,7 @@ extension TourneeCarPlay: MKMapViewDelegate {
     func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
         guard let l = overlay as? MKPolyline else { return MKOverlayRenderer(overlay: overlay) }
         let r = MKPolylineRenderer(polyline: l)
-        r.strokeColor = UIColor(red: 0.18, green: 0.62, blue: 0.36, alpha: 1)
+        r.strokeColor = UIColor(red: 0.184, green: 0.435, blue: 0.929, alpha: 1)  // bleu du tracé, comme sur le téléphone
         r.lineWidth = 8
         r.lineCap = .round
         r.lineJoin = .round

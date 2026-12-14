@@ -409,6 +409,8 @@ final class Guidage: NSObject, CLLocationManagerDelegate {
     private var etapeAff = -1
     private var fini = false
     private var arrete = false
+    /// cap de la flèche gardé tant qu'on ne roule pas franchement
+    private var capTenu: Double?
 
     // simulation
     private var minuterie: Timer?
@@ -744,7 +746,12 @@ final class Guidage: NSObject, CLLocationManagerDelegate {
 
         let p = projeter(l.coordinate)
         let sur = p.d <= 30
-        let cap: Double = sur ? p.cap : ((l.course >= 0 && (v ?? 0) > 1.5) ? l.course : p.cap)
+        // à l'arrêt ou au pas, la flèche garde son cap : le GPS dérive et la ferait tourner sans cesse
+        let roule = (v ?? 0) > 2.5
+        if premiere || roule || capTenu == nil {
+            capTenu = sur ? p.cap : ((l.course >= 0 && roule) ? l.course : p.cap)
+        }
+        let cap = capTenu ?? p.cap
         carte.position(sur ? p.pt : l.coordinate, cap: cap, vitesse: v ?? 0, duree: premiere ? 0 : ecart)
         if sur {
             carte.avancer(id: "g-fait", fin: CGFloat(long > 0 ? p.al / long : 0))
@@ -938,7 +945,7 @@ final class Guidage: NSObject, CLLocationManagerDelegate {
         carte.ligne(id: "g-halo", points: c, couleur: PanneauGuidage.bleu, largeur: 19, opacite: 0.28)
         carte.ligne(id: "g-bord", points: c, couleur: UIColor(red: 0.09, green: 0.247, blue: 0.62, alpha: 1), largeur: 10.5, opacite: 1)
         carte.ligne(id: "g-trajet", points: c, couleur: PanneauGuidage.bleu, largeur: 7, opacite: 1)
-        carte.ligne(id: "g-fait", points: c, couleur: UIColor(red: 0.639, green: 0.678, blue: 0.729, alpha: 1), largeur: 10.5, opacite: 1)
+        carte.ligne(id: "g-fait", points: c, couleur: UIColor(red: 0.635, green: 0.78, blue: 0.976, alpha: 1), largeur: 10.5, opacite: 1)  // déjà parcouru : bleu clair
         carte.avancer(id: "g-fait", fin: 0)
         if premier { premier = false } else if voixOn { voix.dire("Itinéraire recalculé") }
         if o.simulation {
