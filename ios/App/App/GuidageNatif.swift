@@ -713,7 +713,11 @@ final class Guidage: NSObject, CLLocationManagerDelegate {
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard let l = locations.last, !arrete else { return }
         if o.simulation {
-            if simDepart == nil { lancerSimulation(depuis: l.coordinate) }
+            if simDepart == nil {
+                // trop loin du patient (testeur à l'étranger) : la voiture fictive part à 2 km de chez lui
+                let loin = l.distance(from: CLLocation(latitude: o.dest.latitude, longitude: o.dest.longitude)) > 300_000
+                lancerSimulation(depuis: loin ? CLLocationCoordinate2D(latitude: o.dest.latitude - 0.018, longitude: o.dest.longitude) : l.coordinate)
+            }
             return
         }
         if l.horizontalAccuracy < 0 || l.horizontalAccuracy > 80 { return }
